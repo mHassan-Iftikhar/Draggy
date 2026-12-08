@@ -179,12 +179,13 @@ namespace Draggy
 
             k.Dress(this);
             Title = (files.Length == 1 ? "Edit — " + System.IO.Path.GetFileName(files[0]) : "Edit " + files.Length + " files");
-            Width = video ? 1180 : 1040; Height = video ? 760 : 600; MinWidth = 860; MinHeight = 520;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Width = video ? 1180 : 1040; Height = video ? 760 : 600;
 
             var root = new Grid { Background = k.PanelB };
             root.ColumnDefinitions.Add(new ColumnDefinition());
-            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(320) });
+            var sideCol = new ColumnDefinition { Width = new GridLength(320) };
+            root.ColumnDefinitions.Add(sideCol);
+            EditorKit.FitEditor(this, video ? 1180 : 1040, video ? 760 : 600, 860, 520, sideCol);
 
             // ---------------- stage ----------------
             var left = new DockPanel { Background = k.StageB };
@@ -282,8 +283,11 @@ namespace Draggy
             buttons.ColumnDefinitions.Add(new ColumnDefinition());
             buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             buttons.ColumnDefinitions.Add(new ColumnDefinition());
-            buttons.Children.Add(k.Button("Cancel", false, delegate { Close(); }));
+            var cancel = k.Button("Cancel", false, delegate { if (!saving) Close(); });
+            cancel.MinWidth = 0;
+            buttons.Children.Add(cancel);
             saveBtn = k.Button(files.Length == 1 ? "Export" : "Export " + files.Length, true, Save);
+            saveBtn.MinWidth = 0;
             Grid.SetColumn(saveBtn, 2);
             buttons.Children.Add(saveBtn);
             foot.Children.Add(buttons);

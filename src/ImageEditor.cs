@@ -205,14 +205,15 @@ namespace Draggy
             this.files = files;
             k.Dress(this);
             Title = files.Length == 1 ? "Edit — " + System.IO.Path.GetFileName(files[0]) : "Edit " + files.Length + " images";
-            Width = 1180; Height = 760; MinWidth = 880; MinHeight = 560;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Width = 1180; Height = 760;
 
             LoadSource(0);
 
             var root = new Grid { Background = k.PanelB };
             root.ColumnDefinitions.Add(new ColumnDefinition());
-            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(320) });
+            var sideCol = new ColumnDefinition { Width = new GridLength(320) };
+            root.ColumnDefinitions.Add(sideCol);
+            EditorKit.FitEditor(this, 1180, 760, 880, 560, sideCol);
 
             // ---------------- stage ----------------
             stage = new Canvas { Background = k.StageB, ClipToBounds = true };
@@ -290,17 +291,26 @@ namespace Draggy
 
             // footer
             var foot = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+            var infoRow = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+            var resetLink = k.Label("Reset all", 12, false, false);
+            resetLink.Foreground = k.AccentB; resetLink.Cursor = Cursors.Hand; resetLink.Margin = new Thickness(10, 0, 0, 0);
+            resetLink.ToolTip = "Undo every change";
+            resetLink.MouseLeftButtonUp += delegate { if (!saving) ResetAll(); };
+            DockPanel.SetDock(resetLink, Dock.Right);
+            infoRow.Children.Add(resetLink);
             sizeInfo = k.Label("", 12, true, false);
-            sizeInfo.Margin = new Thickness(0, 0, 0, 10);
-            foot.Children.Add(sizeInfo);
+            infoRow.Children.Add(sizeInfo);
+            foot.Children.Add(infoRow);
             var buttons = new Grid();
             buttons.ColumnDefinitions.Add(new ColumnDefinition());
             buttons.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             buttons.ColumnDefinitions.Add(new ColumnDefinition());
-            var reset = k.Button("Reset", false, ResetAll);
+            var cancel = k.Button("Cancel", false, delegate { if (!saving) Close(); });
+            cancel.MinWidth = 0;
             saveBtn = k.Button(files.Length == 1 ? "Save copy" : "Save " + files.Length, true, Save);
+            saveBtn.MinWidth = 0;
             Grid.SetColumn(saveBtn, 2);
-            buttons.Children.Add(reset); buttons.Children.Add(saveBtn);
+            buttons.Children.Add(cancel); buttons.Children.Add(saveBtn);
             foot.Children.Add(buttons);
             DockPanel.SetDock(foot, Dock.Bottom);
             panel.Children.Add(foot);

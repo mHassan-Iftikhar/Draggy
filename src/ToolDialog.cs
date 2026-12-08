@@ -59,10 +59,12 @@ namespace Draggy
                 Padding = new Thickness(24, 22, 24, 20),
                 Effect = new DropShadowEffect { BlurRadius = 36, ShadowDepth = 8, Direction = 270, Opacity = k.T.Dark ? 0.5 : 0.18, Color = Colors.Black }
             };
-            card.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e) { if (e.OriginalSource == card || e.OriginalSource is TextBlock) try { DragMove(); } catch { } };
+            EditorKit.MakeDraggable(this, card);
             var stack = new StackPanel();
             string what = files.Length == 1 ? System.IO.Path.GetFileName(files[0]) : files.Length + " files";
-            stack.Children.Add(k.Label(fmt.Label.TrimEnd('…') + " " + (files.Length == 1 ? "" : what), 18, false, true));
+            var title = k.Label(fmt.Label.TrimEnd('…') + " " + (files.Length == 1 ? "" : what), 18, false, true);
+            title.Margin = new Thickness(0, 0, 28, 0);   // room for the close button
+            stack.Children.Add(title);
             var sub = k.Label(files.Length == 1 ? what : "The same settings are used for every file.", 12.5, true, false);
             sub.Margin = new Thickness(0, 3, 0, 4);
             stack.Children.Add(sub);
@@ -78,27 +80,30 @@ namespace Draggy
             if (files.Length > 1) BuildSave(stack, lastMode);
 
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
-            var cancel = k.Button("Cancel", false, delegate { DialogResult = false; });
+            var cancel = k.Button("Cancel", false, Cancel);
             var ok = k.Button(files.Length == 1 ? fmt.Label.TrimEnd('…') : fmt.Label.TrimEnd('…') + " " + files.Length, true, Accept);
             ok.Margin = new Thickness(8, 0, 0, 0);
             buttons.Children.Add(cancel); buttons.Children.Add(ok);
-            stack.Children.Add(buttons);
-            card.Child = stack;
+            card.Child = k.DialogBody(stack, buttons, Cancel);
             Content = card;
 
             PreviewKeyDown += delegate (object s, KeyEventArgs e)
             {
-                if (e.Key == Key.Escape) { DialogResult = false; e.Handled = true; }
+                if (e.Key == Key.Escape) { Cancel(); e.Handled = true; }
                 else if (e.Key == Key.Enter) { Accept(); e.Handled = true; }
             };
             Loaded += delegate
             {
-                var wa = SystemParameters.WorkArea;
-                Left = Math.Max(wa.Left, Math.Min(centerDip.X - ActualWidth / 2, wa.Right - ActualWidth));
-                Top = Math.Max(wa.Top, Math.Min(centerDip.Y - ActualHeight / 2, wa.Bottom - ActualHeight));
+                EditorKit.FitDialog(this, card, 440, centerDip);
                 card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)));
                 Activate();
             };
+        }
+
+        /// <summary>Closes without doing anything. Works whether or not the window was opened with ShowDialog.</summary>
+        void Cancel()
+        {
+            try { DialogResult = false; } catch (InvalidOperationException) { Close(); }
         }
 
         // ------------------------------------------------------------------ building blocks

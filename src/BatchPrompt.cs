@@ -65,10 +65,10 @@ namespace Draggy
                 Padding = new Thickness(24, 22, 24, 20),
                 Effect = new DropShadowEffect { BlurRadius = 36, ShadowDepth = 8, Direction = 270, Opacity = t.Dark ? 0.5 : 0.18, Color = Colors.Black }
             };
-            card.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e) { if (e.OriginalSource == card || e.OriginalSource is TextBlock) try { DragMove(); } catch { } };
+            EditorKit.MakeDraggable(this, card);
 
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = (fmt.Ext == Ai.RemoveBgExt ? "Remove background from " + count + " images" : fmt.IsTool ? fmt.Label + " " + count + " files" : "Convert " + count + " files to " + fmt.Label), FontFamily = UiFont, FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = text });
+            stack.Children.Add(new TextBlock { Text = (fmt.Ext == Ai.RemoveBgExt ? "Remove background from " + count + " images" : fmt.IsTool ? fmt.Label + " " + count + " files" : "Convert " + count + " files to " + fmt.Label), FontFamily = UiFont, FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 28, 0) });
             stack.Children.Add(new TextBlock { Text = "Where should the converted files go?", FontFamily = UiFont, FontSize = 12.5, Foreground = sub, Margin = new Thickness(0, 4, 0, 16) });
 
             // Option 1: new folder
@@ -100,11 +100,9 @@ namespace Draggy
 
             // Buttons
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
-            buttons.Children.Add(Button("Cancel", false, delegate { DialogResult = false; }));
+            buttons.Children.Add(Button("Cancel", false, Cancel));
             buttons.Children.Add(Button(fmt.IsTool ? "Start" : "Convert", true, delegate { Accept(); }));
-            stack.Children.Add(buttons);
-
-            card.Child = stack;
+            card.Child = new EditorKit().DialogBody(stack, buttons, Cancel);
             Content = card;
 
             int start = Array.IndexOf(modes, lastMode);
@@ -113,20 +111,23 @@ namespace Draggy
 
             PreviewKeyDown += delegate (object s, KeyEventArgs e)
             {
-                if (e.Key == Key.Escape) { DialogResult = false; e.Handled = true; }
+                if (e.Key == Key.Escape) { Cancel(); e.Handled = true; }
                 else if (e.Key == Key.Enter) { Accept(); e.Handled = true; }
             };
 
             // Position centred on where the wheel was, kept on screen.
             Loaded += delegate
             {
-                var wa = SystemParameters.WorkArea;
-                Left = Math.Max(wa.Left, Math.Min(centerDip.X - ActualWidth / 2, wa.Right - ActualWidth));
-                Top = Math.Max(wa.Top, Math.Min(centerDip.Y - ActualHeight / 2, wa.Bottom - ActualHeight));
+                EditorKit.FitDialog(this, card, CardWidth, centerDip);
                 card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)));
                 Activate();
                 if (selected == 0) { nameBox.Focus(); nameBox.SelectAll(); }
             };
+        }
+
+        void Cancel()
+        {
+            try { DialogResult = false; } catch (InvalidOperationException) { Close(); }
         }
 
         static string ShortName(string dir)
@@ -246,7 +247,7 @@ namespace Draggy
             };
             b.MouseEnter += delegate { b.Opacity = 0.88; };
             b.MouseLeave += delegate { b.Opacity = 1; };
-            b.MouseLeftButtonUp += delegate { click(); };
+            EditorKit.OnClick(b, click);
             return b;
         }
     }
