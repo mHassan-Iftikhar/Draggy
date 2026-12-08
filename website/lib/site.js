@@ -401,4 +401,50 @@ export function initSite() {
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
   Object.keys(map).forEach(id => { const s = document.getElementById(id); if (s) secObs.observe(s); });
+
+  // ------------------------------------------------------------------ smooth scrolling
+  // Mouse-wheel steps glide to their target and in-page links ease to their section. Touchpads, touch screens,
+  // keyboard and the scrollbar keep the browser's own scrolling. Off when the visitor prefers reduced motion.
+  initSmoothScroll(reduceMotion);
+}
+
+function initSmoothScroll(reduceMotion) {
+  // Wheel, touchpad, touch and keyboard scrolling stay native (fast and never "sticky").
+  // Only in-page links (#features, #faq, logo → #top) are animated, with an ease-in-out curve.
+  if (reduceMotion) return;
+  const root = document.documentElement;
+  let anim = 0;
+  const stop = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; root.style.scrollBehavior = ""; } };
+  // Any direct input cancels the animation, so it never fights the visitor.
+  ["wheel", "touchstart", "mousedown", "keydown"].forEach(t => window.addEventListener(t, stop, { passive: true }));
+
+  function animateTo(y) {
+    stop();
+    const from = window.scrollY, to = Math.max(0, Math.min(root.scrollHeight - window.innerHeight, y));
+    const dist = to - from;
+    if (Math.abs(dist) < 2) return;
+    const ms = Math.max(450, Math.min(1000, 350 + Math.abs(dist) * 0.1));
+    const t0 = performance.now();
+    root.style.scrollBehavior = "auto";          // the CSS smooth behaviour would fight the frames below
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / ms);
+      const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      window.scrollTo(0, from + dist * k);
+      if (t < 1) anim = requestAnimationFrame(frame); else { anim = 0; root.style.scrollBehavior = ""; }
+    };
+    anim = requestAnimationFrame(frame);
+  }
+
+  document.addEventListener("click", e => {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const hash = a.getAttribute("href");
+    const top = hash === "#top" || hash === "#";
+    const el = top ? null : document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!top && !el) return;
+    e.preventDefault();
+    if (history.pushState) history.pushState(null, "", top ? location.pathname : hash);
+    animateTo(el ? el.getBoundingClientRect().top + window.scrollY - 16 : 0);
+  });
 }
