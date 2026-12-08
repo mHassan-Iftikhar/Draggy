@@ -1,0 +1,15 @@
+# Build output
+bin/
+dist/
+
+# Large binaries (over GitHub's 100 MB limit)
+models/*.onnx
+website/downloads/*.zip
+
+# Local runtime files
+settings.ini
+draggy.log
+*.log
+
+# Local Claude Code settings
+.claude/settings.local.json
