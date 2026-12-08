@@ -133,8 +133,26 @@ namespace Draggy
             ready.WaitOne(3000);
 
             BuildTray();
+            ListenForQuit();
             tray.ShowBalloonTip(3000, "Draggy is running",
                 "Hold Shift and drag a file — drop it on a format to convert.", WinForms.ToolTipIcon.Info);
+        }
+
+        /// <summary>Name of the event Uninstall.exe signals to ask a running Draggy to quit (removes the tray icon cleanly).</summary>
+        public const string QuitEventName = "Draggy.Quit.v1";
+
+        void ListenForQuit()
+        {
+            EventWaitHandle quit;
+            try { quit = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEventName); }
+            catch { return; }
+            var t = new Thread(delegate ()
+            {
+                quit.WaitOne();
+                ui.BeginInvoke(new Action(delegate { System.Windows.Application.Current.Shutdown(); }));
+            });
+            t.IsBackground = true;
+            t.Start();
         }
 
         public void Stop()

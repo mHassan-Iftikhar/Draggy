@@ -19,6 +19,11 @@ $src = Get-ChildItem (Join-Path $PSScriptRoot 'src') -Filter *.cs | ForEach-Obje
 & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /out:"$out\Draggy.exe" $refs $src
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
+# Uninstall.exe: closes Draggy, turns off Start with Windows and removes the files listed in uninstall.txt
+& "$fw\csc.exe" /nologo /target:winexe /platform:anycpu /optimize+ /out:"$out\Uninstall.exe" `
+  "/r:$fw\System.Windows.Forms.dll" "/r:$fw\System.Core.dll" "/r:$fw\System.dll" (Join-Path $PSScriptRoot 'uninstall\Uninstall.cs')
+if ($LASTEXITCODE -ne 0) { throw "Uninstall build failed" }
+
 # Runtime files: ONNX Runtime (managed + native) and its helper assemblies
 Copy-Item "$lib\*.dll" $out -Force
 

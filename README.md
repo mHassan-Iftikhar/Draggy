@@ -79,6 +79,11 @@ Draggy runs in the system tray. Its tray menu has these options:
 - **Start with Windows**
 - **Exit**
 
+To remove Draggy, run **Uninstall.exe** in the Draggy folder. It closes Draggy, turns off *Start with Windows*,
+and deletes the files Draggy installed (listed in `uninstall.txt`) plus its settings and log. Anything else you put
+in the folder is kept, and your converted files are never touched. `Uninstall.exe /quiet` does the same without
+asking.
+
 Requirements:
 - Windows 10/11 with .NET Framework 4.x, which is built in.
 - ffmpeg for audio, video and WEBP: `winget install Gyan.FFmpeg`
