@@ -98,3 +98,19 @@ Requirements:
 
 Note: Shift+drag in Explorer normally means "move". If you release **outside** the wheel, Explorer moves the file as
 it usually would.
+
+## Website
+
+The landing page in `website/` is a Next.js 16 app (App Router, TypeScript).
+
+```
+cd website
+npm install
+npm run dev      # http://localhost:3000
+npm run build
+```
+
+To deploy on Vercel, import the repository and set **Root Directory** to `website` (the framework is detected as
+Next.js). The Download buttons point to the latest GitHub Release asset `Draggy-1.0.0-win-x64.zip`; run
+`package.ps1` to build that zip into `release/`, then attach it to a release. Set `NEXT_PUBLIC_DOWNLOAD_URL` to use a
+different link.

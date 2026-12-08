@@ -1,4 +1,4 @@
-# Builds Draggy and packs it into website\downloads\Draggy-<version>-win-x64.zip for the website's Download button.
+﻿# Builds Draggy and packs it into release\Draggy-<version>-win-x64.zip (upload it to a GitHub Release for the website's Download button).
 #   powershell -ExecutionPolicy Bypass -File package.ps1
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -15,7 +15,7 @@ Get-ChildItem $bin -File | Where-Object { $_.Name -ne 'settings.ini' } | Copy-It
 Copy-Item "$bin\models\*.onnx" "$stage\models"
 Copy-Item (Join-Path $root 'README.md') $stage
 
-$out = Join-Path $root 'website\downloads'
+$out = Join-Path $root 'release'
 New-Item -ItemType Directory -Force $out | Out-Null
 $zip = Join-Path $out "Draggy-$version-win-x64.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue

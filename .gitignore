@@ -4,7 +4,7 @@ dist/
 
 # Large binaries (over GitHub's 100 MB limit)
 models/*.onnx
-website/downloads/*.zip
+release/
 
 # Local runtime files
 settings.ini

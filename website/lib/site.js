@@ -1,6 +1,8 @@
-/* Draggy site: hero menu + count-up, format-wheel demo, format tabs, section highlighting. */
-(function () {
-  "use strict";
+/* Draggy site behaviour: mobile menu, stat count-up, scroll reveal, format-wheel demo, format tabs, section highlighting. */
+export function initSite() {
+  if (document.body.dataset.siteInit) return;
+  document.body.dataset.siteInit = "1";
+
 
   // ------------------------------------------------------------------ data
   const KINDS = {
@@ -18,6 +20,10 @@
 
   const $ = (s, r) => (r || document).querySelector(s);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // React does not write the muted attribute to the HTML, so make sure the hero video can autoplay.
+  const video = document.querySelector(".bg-video");
+  if (video) { video.muted = true; const p = video.play(); if (p && p.catch) p.catch(() => {}); }
 
   // ------------------------------------------------------------------ mobile menu
   const burger = $(".burger"), sheet = $(".sheet"), overlay = $(".overlay");
@@ -395,4 +401,4 @@
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
   Object.keys(map).forEach(id => { const s = document.getElementById(id); if (s) secObs.observe(s); });
-})();
+}
