@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
 import SiteScripts from "@/components/SiteScripts";
+import Icon from "@/components/Icon";
+import { faWindows } from "@fortawesome/free-brands-svg-icons";
+import { faCircleDot as faCircleDotReg, faCopy as faCopyReg, faFolder as faFolderReg } from "@fortawesome/free-regular-svg-icons";
+import { faFilm, faImage, faLayerGroup, faLock, faMusic, faPenRuler, faRotateRight, faShieldHalved, faSliders, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
 /** Where the Download buttons point. Set NEXT_PUBLIC_DOWNLOAD_URL in Vercel to override. */
 const DOWNLOAD_URL =
@@ -14,8 +18,8 @@ export default function Home() {
     
     <section className="hero" id="top">
       <div className="bg" aria-hidden="true">
-        <video className="bg-video" autoPlay muted loop playsInline>
-          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4" type="video/mp4" />
+        <video className="bg-video" autoPlay muted loop playsInline preload="auto" poster="/assets/hero-poster.webp" aria-hidden="true">
+          <source src="/assets/hero.mp4" type="video/mp4" />
         </video>
         <div className="bg-fade"></div>
       </div>
@@ -49,9 +53,9 @@ export default function Home() {
     
         <main className="hero-body">
           <div className="trust anim" style={{ "--d": ".05s" } as CSSProperties}>
-            <span className="avatar a1"><span><i className="fa-solid fa-image"></i></span></span>
-            <span className="avatar a2"><span><i className="fa-solid fa-music"></i></span></span>
-            <span className="avatar a3"><span><i className="fa-solid fa-film"></i></span></span>
+            <span className="avatar a1"><span><Icon i={faImage} /></span></span>
+            <span className="avatar a2"><span><Icon i={faMusic} /></span></span>
+            <span className="avatar a3"><span><Icon i={faFilm} /></span></span>
             <span className="trust-pill">Works with 70+ file types</span>
           </div>
     
@@ -87,11 +91,11 @@ export default function Home() {
       <div className="demo reveal" id="demo">
         <div className="window">
           <div className="win-bar">
-            <span className="win-title"><i className="fa-regular fa-folder"></i> This PC › Desktop › Project files</span>
+            <span className="win-title"><Icon i={faFolderReg} /> This PC › Desktop › Project files</span>
             <span className="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
           <div className="win-body" id="files" aria-label="Demo files: drag one onto the wheel"></div>
-          <div className="win-foot"><span id="demo-hint">Press and drag a file to try it — the wheel opens under your cursor</span><button className="replay" id="replay" type="button"><i className="fa-solid fa-rotate-right"></i> Replay</button></div>
+          <div className="win-foot"><span id="demo-hint">Press and drag a file to try it — the wheel opens under your cursor</span><button className="replay" id="replay" type="button"><Icon i={faRotateRight} /> Replay</button></div>
         </div>
         <svg className="wheel" id="wheel" viewBox="0 0 360 360" aria-hidden="true"></svg>
         <div className="ghost" id="ghost" aria-hidden="true"></div>
@@ -115,30 +119,30 @@ export default function Home() {
       </div>
     
       <div className="features">
-        <article className="card reveal"><i className="fa-regular fa-circle-dot ic"></i><h3>Instant format wheel</h3><p>A circular picker opens at your cursor and lists only the formats that make sense for your files.</p></article>
-        <article className="card reveal"><i className="fa-regular fa-copy ic"></i><h3>Batch conversion</h3><p>Select everything with <kbd>Ctrl</kbd>+<kbd>A</kbd> and drag once. Save to a new folder, next to the originals, or anywhere you pick.</p></article>
-        <article className="card reveal"><i className="fa-solid fa-wand-magic-sparkles ic"></i><h3>AI background removal</h3><p>Drop a photo on <b>Remove BG</b> for a transparent PNG. The IS-Net model runs on your PC, so nothing is uploaded.</p></article>
-        <article className="card reveal"><i className="fa-solid fa-lock ic"></i><h3>Private &amp; offline</h3><p>Every conversion happens on your machine. No account, no cloud, no file size limits.</p></article>
-        <article className="card reveal"><i className="fa-solid fa-shield-halved ic"></i><h3>Originals stay safe</h3><p>Draggy always writes a new file and never overwrites anything. Taken names get (1), (2) and so on.</p></article>
-        <article className="card reveal"><i className="fa-brands fa-windows ic"></i><h3>Feels like Windows</h3><p>Follows your light or dark theme and accent colour, lives in the tray and sends a native notification when a job finishes.</p></article>
-        <article className="card reveal"><i className="fa-solid fa-pen-ruler ic"></i><h3>Built-in editors</h3><p>Crop, adjust colours, add filters and text to photos, or trim, crop and caption video and audio.</p></article>
-        <article className="card reveal"><i className="fa-solid fa-sliders ic"></i><h3>One-drop tools</h3><p>Compress, resize, rotate, enhance, mute, normalize or make a ringtone, each with a single drop on the wheel.</p></article>
-        <article className="card reveal"><i className="fa-solid fa-layer-group ic"></i><h3>Modern formats</h3><p>SVG, AVIF, JPEG XL, HEIC and camera RAW go in. AVIF, JXL, HEVC and AV1 come out.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faCircleDotReg} /></span><h3>Instant format wheel</h3><p>A circular picker opens at your cursor and lists only the formats that make sense for your files.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faCopyReg} /></span><h3>Batch conversion</h3><p>Select everything with <kbd>Ctrl</kbd>+<kbd>A</kbd> and drag once. Save to a new folder, next to the originals, or anywhere you pick.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faWandMagicSparkles} /></span><h3>AI background removal</h3><p>Drop a photo on <b>Remove BG</b> for a transparent PNG. The IS-Net model runs on your PC, so nothing is uploaded.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faLock} /></span><h3>Private &amp; offline</h3><p>Every conversion happens on your machine. No account, no cloud, no file size limits.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faShieldHalved} /></span><h3>Originals stay safe</h3><p>Draggy always writes a new file and never overwrites anything. Taken names get (1), (2) and so on.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faWindows} /></span><h3>Feels like Windows</h3><p>Follows your light or dark theme and accent colour, lives in the tray and sends a native notification when a job finishes.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faPenRuler} /></span><h3>Built-in editors</h3><p>Crop, adjust colours, add filters and text to photos, or trim, crop and caption video and audio.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faSliders} /></span><h3>One-drop tools</h3><p>Compress, resize, rotate, enhance, mute, normalize or make a ringtone, each with a single drop on the wheel.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faLayerGroup} /></span><h3>Modern formats</h3><p>SVG, AVIF, JPEG XL, HEIC and camera RAW go in. AVIF, JXL, HEVC and AV1 come out.</p></article>
       </div>
     
       <div className="tools reveal">
         <div className="tools-col">
-          <p className="tools-title"><i className="fa-solid fa-image"></i> Image tools</p>
+          <p className="tools-title"><Icon i={faImage} /> Image tools</p>
           <div className="chips"><span className="chip">Edit…</span><span className="chip">Crop…</span><span className="chip">Resize…</span><span className="chip">Compress…</span><span className="chip">Rotate</span><span className="chip">Flip</span><span className="chip">Enhance</span><span className="chip">B&amp;W</span></div>
           <p className="tools-note">Crop many photos to the same exact size at once (1080×1080, 1080×1350, 1920×1080 or custom). Resize by percent, longest side or exact pixels.</p>
         </div>
         <div className="tools-col">
-          <p className="tools-title"><i className="fa-solid fa-film"></i> Video tools</p>
+          <p className="tools-title"><Icon i={faFilm} /> Video tools</p>
           <div className="chips"><span className="chip">Edit…</span><span className="chip">Trim…</span><span className="chip">Compress…</span><span className="chip">Resize…</span><span className="chip">Speed…</span><span className="chip">Mute</span><span className="chip">Rotate</span><span className="chip">Snapshot</span></div>
           <p className="tools-note">Pick quality, resolution and codec before compressing. The editor adds trim, crops for 9:16, 1:1 and 16:9, colour looks, captions and GIF export.</p>
         </div>
         <div className="tools-col">
-          <p className="tools-title"><i className="fa-solid fa-music"></i> Audio tools</p>
+          <p className="tools-title"><Icon i={faMusic} /> Audio tools</p>
           <div className="chips"><span className="chip">Edit…</span><span className="chip">Trim…</span><span className="chip">Compress…</span><span className="chip">Normalize</span><span className="chip">Mono</span><span className="chip">Fade</span><span className="chip">Trim silence</span><span className="chip">Speed…</span><span className="chip">Ringtone</span></div>
           <p className="tools-note">A waveform editor with trim, pitch-preserving speed, volume up to 300%, fades and loudness normalisation.</p>
         </div>
@@ -157,8 +161,8 @@ export default function Home() {
           </ul>
         </div>
         <figure className="shot shot-stack">
-          <img src="/assets/editor.png" width="1165" height="722" alt="Draggy image editor with a cropped photo, a caption and the text panel open" loading="lazy" />
-          <img src="/assets/video-editor.png" width="1165" height="722" alt="Draggy video editor showing a square-cropped clip with a caption, a timeline and export button" loading="lazy" />
+          <img src="/assets/editor.webp" decoding="async" width="1165" height="722" alt="Draggy image editor with a cropped photo, a caption and the text panel open" loading="lazy" />
+          <img src="/assets/video-editor.webp" decoding="async" width="1165" height="722" alt="Draggy video editor showing a square-cropped clip with a caption, a timeline and export button" loading="lazy" />
         </figure>
       </div>
     
@@ -174,7 +178,7 @@ export default function Home() {
           </ul>
         </div>
         <figure className="shot shot-small">
-          <img src="/assets/save-dialog.png" width="456" height="452" alt="Draggy's dialog asking where to save 12 converted files" loading="lazy" />
+          <img src="/assets/save-dialog.webp" decoding="async" width="456" height="452" alt="Draggy's dialog asking where to save 12 converted files" loading="lazy" />
         </figure>
       </div>
     </section>

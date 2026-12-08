@@ -1,12 +1,5 @@
 /* Draggy website: minimal black, Inter + dot-matrix display type. */
 
-@font-face {
-  font-family: "Geist Pixel Circle";
-  src: url("/fonts/GeistPixel-Circle.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   --bg: #000000;
   --text: #ffffff;
@@ -18,8 +11,8 @@
   --trust-bg: #28282a;
   --trust-border: rgba(255, 255, 255, 0.4);
   --trust-text: #c4c2c3;
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-display: "BubbledotICG-FinePos", "Geist Pixel Circle", monospace;
+  --font-sans: var(--font-inter, "Inter"), "Segoe UI", system-ui, sans-serif;
+  --font-display: "BubbledotICG-FinePos", monospace;
 
   --line: rgba(255, 255, 255, 0.09);
   --line-2: rgba(255, 255, 255, 0.16);
@@ -52,6 +45,8 @@ code { font: 500 .88em ui-monospace, "Cascadia Code", Consolas, monospace; backg
 /* ================================================================ HERO */
 .hero { position: relative; height: 100vh; height: 100dvh; min-height: 560px; overflow: hidden; }
 .bg { position: absolute; inset: 0; background: #000; overflow: hidden; z-index: 0; }
+/* Inline SVG icons (Font Awesome paths): 1em tall, coloured by the text around them */
+.svg-ic { display: inline-block; height: 1em; width: auto; vertical-align: -0.125em; overflow: visible; flex-shrink: 0; }
 .bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0; }
 .bg-fade { position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(to bottom, transparent, #000); pointer-events: none; }
 
@@ -161,7 +156,7 @@ body.menu-open .header { z-index: 22; }
   transition: transform .35s var(--ease);
 }
 .avatar > span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; }
-.avatar i { color: #111; font-size: calc(var(--trust-size) * .34); }
+.avatar .svg-ic { color: #111; font-size: calc(var(--trust-size) * .34); }
 .avatar + .avatar { margin-left: calc(var(--trust-size) * -0.42); }
 .a1 { z-index: 1; } .a2 { z-index: 2; } .a3 { z-index: 4; }
 .trust:hover .a1 { transform: translateY(-2px); }
@@ -259,8 +254,6 @@ body.menu-open .header { z-index: 22; }
 .card p b { color: #e6e6e6; }
 .num { font: 400 15px/1 var(--font-display); color: #fff; display: inline-block; margin-bottom: 22px; }
 .ic { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 20px; border-radius: 50%; background: #fff; color: #111; font-size: 17px; }
-/* Font Awesome's own .fa-regular / .fa-solid rule sets display:inline-block and would win over .ic, leaving the glyph in the corner */
-i.ic { display: flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; text-align: center; }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -269,7 +262,7 @@ i.ic { display: flex; align-items: center; justify-content: center; flex-shrink:
 .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
 .tools-col { padding: clamp(22px, 2.6vw, 30px); border-radius: 24px; border: 1px solid var(--line); background: var(--card); }
 .tools-title { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 600; font-size: 15px; }
-.tools-title i { color: var(--muted); }
+.tools-title .svg-ic { color: var(--muted); }
 .tools-note { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {

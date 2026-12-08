@@ -1,11 +1,33 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
+// Self-hosted by Next at build time: no request to Google, no render-blocking stylesheet, no layout shift.
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-inter" });
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://draggy-delta.vercel.app";
+const TITLE = "Draggy — Convert Anything With One Drag";
+const DESCRIPTION =
+  "Draggy is a free Windows app: hold Shift, drag files, drop them on a format. Convert images, audio, video and Office documents in batches, edit them, or remove image backgrounds with offline AI.";
+
 export const metadata: Metadata = {
-  title: "Draggy — Convert Anything With One Drag",
-  description:
-    "Draggy is a Windows app: hold Shift, drag a file, drop it on a format. Convert images, audio, video and Office documents, edit them, or remove image backgrounds with offline AI.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: "Draggy",
+  keywords: ["file converter", "Windows", "batch convert", "image converter", "video converter", "PDF", "remove background", "HEIC to JPG"],
+  alternates: { canonical: "/" },
   icons: { icon: { url: "/assets/favicon.svg", type: "image/svg+xml" } },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Draggy",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: "/assets/hero-poster.webp", width: 1600, height: 900, alt: "Draggy" }],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/assets/hero-poster.webp"] },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -17,20 +39,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://db.onlinewebfonts.com" crossOrigin="anonymous" />
         <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-          integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
-          crossOrigin="anonymous"
-          referrerPolicy="no-referrer"
-        />
+        <link rel="preload" as="image" href="/assets/hero-poster.webp" fetchPriority="high" />
       </head>
       <body>{children}</body>
     </html>

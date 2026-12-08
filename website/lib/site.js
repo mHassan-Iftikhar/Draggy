@@ -23,7 +23,10 @@ export function initSite() {
 
   // React does not write the muted attribute to the HTML, so make sure the hero video can autoplay.
   const video = document.querySelector(".bg-video");
-  if (video) { video.muted = true; const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+  // Visitors who ask for less motion, or for less data, get the still poster instead of the video.
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (video && (reduceMotion || saveData)) { video.pause(); video.removeAttribute("autoplay"); video.querySelectorAll("source").forEach(s => s.remove()); video.load(); }
+  else if (video) { video.muted = true; const p = video.play(); if (p && p.catch) p.catch(() => {}); }
 
   // ------------------------------------------------------------------ mobile menu
   const burger = $(".burger"), sheet = $(".sheet"), overlay = $(".overlay");
