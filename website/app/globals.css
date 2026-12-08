@@ -259,6 +259,8 @@ body.menu-open .header { z-index: 22; }
 .card p b { color: #e6e6e6; }
 .num { font: 400 15px/1 var(--font-display); color: #fff; display: inline-block; margin-bottom: 22px; }
 .ic { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 20px; border-radius: 50%; background: #fff; color: #111; font-size: 17px; }
+/* Font Awesome's own .fa-regular / .fa-solid rule sets display:inline-block and would win over .ic, leaving the glyph in the corner */
+i.ic { display: flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; text-align: center; }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
