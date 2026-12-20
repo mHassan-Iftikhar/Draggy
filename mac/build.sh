@@ -1,6 +1,11 @@
 #!/bin/bash
 # Builds build/Draggy.app (Apple silicon + Intel) and build/Draggy-<version>-macos.dmg.
 # Needs Xcode's command line tools.
+#
+# By default the app is unsigned as far as Apple is concerned, so macOS blocks its first launch. With a paid Apple
+# developer account, set these and the DMG opens without a warning:
+#   SIGN_IDENTITY       "Developer ID Application: Name (TEAMID)", present in the keychain
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD   for notarization
 set -euo pipefail
 cd "$(dirname "$0")"
 WEBP=1.5.0
@@ -30,11 +35,22 @@ lipo -create build/Draggy-arm64 build/Draggy-x86_64 -output "$APP/Contents/MacOS
 cp Info.plist "$APP/Contents/"
 cp build/libwebp/COPYING "$APP/Contents/Resources/libwebp-license.txt"
 iconutil -c icns build/Draggy.iconset -o "$APP/Contents/Resources/Draggy.icns"
-codesign --force --sign - "$APP"
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+  codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
+else
+  codesign --force --sign - "$APP"
+fi
 codesign --verify --strict "$APP"
 
 rm -rf build/dmg && mkdir build/dmg
 cp -R "$APP" build/dmg/
 ln -s /Applications build/dmg/Applications
 hdiutil create -quiet -ov -volname Draggy -srcfolder build/dmg -format UDZO "build/Draggy-$VERSION-macos.dmg"
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+  DMG="build/Draggy-$VERSION-macos.dmg"
+  codesign --timestamp --sign "$SIGN_IDENTITY" "$DMG"
+  xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+  xcrun stapler staple "$DMG"
+  spctl --assess --type open --context context:primary-signature -v "$DMG"
+fi
 ls -lh "build/Draggy-$VERSION-macos.dmg"

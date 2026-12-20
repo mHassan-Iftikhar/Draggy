@@ -111,6 +111,10 @@ once, then go to **System Settings › Privacy & Security** and click **Open Any
 The wheel only offers what the engines on your Mac can make. The **Edit…** windows are only on Windows for now. On a
 Mac, Crop, Trim, Resize, Compress and Speed ask for their settings in a small dialog.
 
+To remove that warning, join the Apple Developer Program, create a *Developer ID Application* certificate and add
+these repository secrets: `MAC_CERT_P12` (the exported .p12, base64), `MAC_CERT_PASSWORD`, `APPLE_ID`,
+`APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` (an app-specific password). The next build is then signed and notarized.
+
 To build it, run `bash mac/build.sh` on a Mac with Xcode's command line tools. GitHub Actions
 (`.github/workflows/macos.yml`) builds the DMG, converts sample files to every format on the wheel, and drags a file
 from Finder onto the wheel.

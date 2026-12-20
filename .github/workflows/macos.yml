@@ -14,7 +14,30 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      # Signs and notarizes only when the Apple secrets are set (see the README); otherwise builds unsigned.
+      - name: Import the Apple certificate
+        env:
+          CERT: ${{ secrets.MAC_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          [ -n "$CERT" ] || { echo "No certificate: building unsigned"; exit 0; }
+          K=$RUNNER_TEMP/sign.keychain-db; P=$(uuidgen)
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$P" "$K"
+          security set-keychain-settings -lut 3600 "$K"
+          security unlock-keychain -p "$P" "$K"
+          security import "$RUNNER_TEMP/cert.p12" -k "$K" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$P" "$K" >/dev/null
+          security list-keychains -d user -s "$K" login.keychain-db
+          ID=$(security find-identity -v -p codesigning "$K" | grep -o '"Developer ID Application: .*"' | head -1 | tr -d '"')
+          [ -n "$ID" ] || { echo "The certificate isn't a Developer ID Application certificate"; exit 1; }
+          echo "SIGN_IDENTITY=$ID" >> "$GITHUB_ENV"
       - run: bash mac/build.sh
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
       - uses: actions/upload-artifact@v5
         with: { name: Draggy-macos, path: mac/build/*.dmg }
 

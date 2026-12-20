@@ -252,7 +252,7 @@ export default function Home() {
           <p className="eyebrow"><Icon i={faWindows} /> Windows</p>
           <ol className="install">
             <li><span className="num">01</span><span>Download the zip and extract it anywhere, for example <code>D:\Apps\Draggy</code>.</span></li>
-            <li><span className="num">02</span><span>Run <code>Draggy.exe</code>. A ring icon appears in the system tray.</span></li>
+            <li><span className="num">02</span><span>Run <code>Draggy.exe</code>. If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. A ring icon appears in the system tray.</span></li>
             <li><span className="num">03</span><span>Optional: right-click the tray icon and choose <b>Start with Windows</b>.</span></li>
           </ol>
           <ul className="reqs">
@@ -264,7 +264,7 @@ export default function Home() {
           <p className="eyebrow setup-mac"><Icon i={faApple} /> Mac</p>
           <ol className="install">
             <li><span className="num">01</span><span>Open the DMG and drag Draggy into <b>Applications</b>.</span></li>
-            <li><span className="num">02</span><span>Open it. The first time, macOS says it can't check the app, because it isn't signed with a paid Apple developer account. Go to <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.</span></li>
+            <li><span className="num">02</span><span>Open it. If macOS says “Draggy” Not Opened, click <b>Done</b>. Then go to <b>System Settings › Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. You only do this once.</span></li>
             <li><span className="num">03</span><span>A ring icon appears in the menu bar. Start dragging a file, then press <kbd>Shift</kbd>.</span></li>
           </ol>
           <ul className="reqs">
@@ -276,6 +276,7 @@ export default function Home() {
     
         <div className="faq reveal">
           <details open><summary>Does Draggy upload my files anywhere?</summary><p>No. Every conversion, including background removal, runs locally on your computer. Draggy never connects to the internet.</p></details>
+          <details><summary>Why do Windows and macOS show a warning?</summary><p>Because Draggy doesn't have a paid developer signature yet, so Microsoft and Apple can't confirm who made it. They show the same warning for any new unsigned app, and it doesn't mean malware was found. The source code is on <a href="https://github.com/mHassan-Iftikhar/Draggy">GitHub</a>. Only download Draggy from this site or from there.</p></details>
           <details><summary>Will Shift-drag move my files by mistake?</summary><p>Not when you drop on the wheel: Draggy answers the drop with "copy", so your original stays where it was. If you let go outside the wheel, Explorer or Finder handles the drop as usual.</p></details>
           <details><summary>Can I convert many files at once?</summary><p>Yes. Select them all and drag once. The wheel only offers formats every selected file supports, and a short dialog asks where to save.</p></details>
           <details><summary>Can I crop many photos to the same size?</summary><p>Yes. Drop them on <b>Tools › Crop…</b>, and pick an output size such as 1080×1350. On Windows you can also adjust the frame. Every photo is saved at exactly that size.</p></details>

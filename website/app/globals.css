@@ -350,6 +350,7 @@ body.menu-open .header { z-index: 22; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pill-dark); color: #fff; font-weight: 400; transition: transform .25s var(--ease); }
 .faq details[open] summary::after { transform: rotate(45deg); background: #fff; color: #000; }
+.faq a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .faq details p { margin: 0; padding: 0 22px 20px; color: var(--muted); font-size: 15px; }
 
 /* final + footer */
