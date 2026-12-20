@@ -13,7 +13,9 @@ final class Toast: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         let v = NSVisualEffectView(frame: size)
         v.material = .popover; v.state = .active
-        v.wantsLayer = true; v.layer?.cornerRadius = 14; v.layer?.masksToBounds = true
+        let mask = NSImage(size: NSSize(width: 29, height: 29), flipped: false) { NSBezierPath(roundedRect: $0, xRadius: 14, yRadius: 14).fill(); return true }
+        mask.capInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14); mask.resizingMode = .stretch
+        v.maskImage = mask
         heading.font = .systemFont(ofSize: 13, weight: .semibold); heading.lineBreakMode = .byTruncatingMiddle
         body.font = .systemFont(ofSize: 12); body.textColor = .secondaryLabelColor; body.maximumNumberOfLines = 2
         heading.frame = NSRect(x: 16, y: 47, width: 298, height: 18); body.frame = NSRect(x: 16, y: 11, width: 298, height: 33)
@@ -33,6 +35,7 @@ final class Toast: NSPanel {
         let area = (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame ?? .zero
         setFrameOrigin(NSPoint(x: area.maxX - frame.width - 16, y: area.maxY - frame.height - 16))
         orderFrontRegardless()
+        invalidateShadow()
         timer?.invalidate(); timer = nil
         if let s = seconds { timer = Timer.scheduledTimer(withTimeInterval: s, repeats: false) { [weak self] _ in self?.orderOut(nil) } }
     }
@@ -66,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.global().async { _ = Engine.encoders }   // so the first wheel opens instantly
         if !UserDefaults.standard.bool(forKey: "welcomed") {
             UserDefaults.standard.set(true, forKey: "welcomed")
-            DispatchQueue.main.async { Prompts.welcome() }
+            RunLoop.main.perform(inModes: [.common]) { Prompts.welcome() }
         }
     }
 
@@ -94,7 +97,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
-        if !panel.isVisible, NSEvent.modifierFlags.contains(.shift) { panel.show(at: NSEvent.mouseLocation) }
+        guard !panel.isVisible, NSEvent.modifierFlags.contains(.shift) else { return }
+        // Trying the gesture closes the welcome window. Any other dialog has to be answered first.
+        if Prompts.welcoming { NSApp.abortModal() } else if NSApp.modalWindow != nil { return }
+        panel.show(at: NSEvent.mouseLocation)
     }
 
     // MARK: converting

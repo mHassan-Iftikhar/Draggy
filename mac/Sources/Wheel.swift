@@ -89,7 +89,7 @@ final class WheelView: NSView {
                 s.close(); accent.setFill(); s.fill()
             }
             let t = targets[i]
-            text(t.label, at: point((rIn + rOut) / 2, a), size: t.label.count > 8 ? 11.5 : t.label.count > 5 ? 12.5 : 14, weight: .semibold,
+            text(t.label, at: point((rIn + rOut) / 2, a), size: t.label.count > 8 ? 11 : t.label.count > 5 ? 12.5 : 14, weight: .semibold,
                  color: i == hover ? onAccent : t.isMenu ? .controlAccentColor : .labelColor, width: 78)
         }
 
@@ -168,8 +168,8 @@ final class WheelView: NSView {
         let i = hit(convert(s.draggingLocation, from: nil))
         guard i >= 0, !targets[i].isMenu, let f = files, !f.isEmpty else { dropping = false; return false }
         let t = targets[i]
-        // Let Finder finish the drop before any dialog opens.
-        DispatchQueue.main.async { self.onChoose?(f, t) }
+        // Let Finder finish the drop before any dialog opens. Not DispatchQueue.main: a dialog opened from there blocks the queue.
+        RunLoop.main.perform(inModes: [.common]) { self.onChoose?(f, t) }
         return true
     }
 

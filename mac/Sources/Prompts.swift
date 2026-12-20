@@ -42,12 +42,22 @@ enum Prompts {
         a.accessoryView = g
         return a
     }
-    private static func run(_ a: NSAlert, focus: NSView? = nil) -> Bool {
-        NSApp.activate(ignoringOtherApps: true)
-        a.layout()
+    /// Draggy has no Dock icon, so a dialog has to be brought in front of Finder and given the keyboard explicitly.
+    private static func show(_ a: NSAlert) -> NSApplication.ModalResponse {
         a.window.level = .floating
+        NSApp.activate(ignoringOtherApps: true)
+        let t = Timer(timeInterval: 0.15, repeats: false) { _ in
+            NSApp.activate(ignoringOtherApps: true)
+            a.window.makeKeyAndOrderFront(nil)
+        }
+        RunLoop.main.add(t, forMode: .common)
+        defer { t.invalidate(); a.window.orderOut(nil) }
+        return a.runModal()
+    }
+    private static func run(_ a: NSAlert, focus: NSView? = nil) -> Bool {
+        a.layout()
         if let f = focus { a.window.initialFirstResponder = f }
-        return a.runModal() == .alertFirstButtonReturn
+        return show(a) == .alertFirstButtonReturn
     }
     private static func popup(_ titles: [String], _ start: Int) -> NSPopUpButton {
         let p = NSPopUpButton()
@@ -136,7 +146,9 @@ enum Prompts {
         return nil
     }
 
+    private(set) static var welcoming = false
     static func welcome() {
+        if NSApp.modalWindow != nil { return }
         let a = NSAlert(), command = "brew install ffmpeg"
         a.messageText = "Draggy is ready"
         let engine = Engine.ffmpeg != nil ? "ffmpeg was found, so the audio and video formats it supports are on the wheel too."
@@ -144,8 +156,9 @@ enum Prompts {
         a.informativeText = "1. Start dragging a file in Finder.\n2. Press Shift while you drag. The wheel opens under the pointer.\n3. Drop the file on a format.\n\nDraggy lives in the menu bar (the ring icon). " + engine
         a.addButton(withTitle: "Got it")
         if Engine.ffmpeg == nil { a.addButton(withTitle: "Copy ffmpeg command") }
-        NSApp.activate(ignoringOtherApps: true)
-        if a.runModal() == .alertSecondButtonReturn {
+        welcoming = true
+        defer { welcoming = false }
+        if show(a) == .alertSecondButtonReturn {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(command, forType: .string)
         }

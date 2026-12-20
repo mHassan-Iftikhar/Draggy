@@ -7,7 +7,7 @@ T=$HOME/draggy-test; rm -rf "$T"; mkdir "$T"; sips -Z 800 -s format jpeg "/Syste
 swiftc -o build/drag tests/drag.swift
 swiftc -o build/key tests/key.swift
 open /Applications/Draggy.app; sleep 3
-screencapture -x "$S/welcome.png"; build/key 36; sleep 1
+screencapture -x "$S/welcome.png"   # left open on purpose: the first drag has to close it
 pgrep -x Draggy || { echo "Draggy isn't running"; exit 1; }
 side=$(osascript <<OSA
 tell application "Finder"
