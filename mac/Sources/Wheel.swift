@@ -14,6 +14,7 @@ final class WheelView: NSView {
     private var hover = -1
     private var dwell: Timer?
     private var dwellOn = Int.min        // sector index, or -2 for the centre
+    private var rest = NSPoint.zero      // where the pointer last settled in the centre
 
     override var isFlipped: Bool { true }
 
@@ -149,7 +150,12 @@ final class WheelView: NSView {
         let p = convert(s.draggingLocation, from: nil), i = hit(p)
         if i != hover { hover = i; needsDisplay = true }
         if i >= 0, targets[i].isMenu { startDwell(i); return [] }
-        if i < 0, !levels.isEmpty, hypot(p.x - mid, p.y - mid) < rIn - 6 { startDwell(-2); return [] }
+        if i < 0, !levels.isEmpty, hypot(p.x - mid, p.y - mid) < rIn - 6 {
+            // Only resting in the centre goes back; crossing it on the way to another sector doesn't.
+            if hypot(p.x - rest.x, p.y - rest.y) > 4 { rest = p; stopDwell() }
+            startDwell(-2)
+            return []
+        }
         stopDwell()
         guard i >= 0 else { return [] }
         // Only ever copy: the original file stays where it is.
