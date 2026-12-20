@@ -202,6 +202,8 @@ body.menu-open .header { z-index: 22; }
   box-shadow: 0 0 0 1px rgba(255,255,255,.25), 0 0 30px rgba(255,255,255,.45), 0 0 64px rgba(255,255,255,.2);
 }
 
+.ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
 /* ---------- stats */
 .stats {
   position: relative; z-index: 1; flex-shrink: 0;
@@ -334,7 +336,10 @@ body.menu-open .header { z-index: 22; }
 .install li { display: flex; gap: 14px; color: #d0d0d0; font-size: 15px; }
 .install .num { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .reqs { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--muted); font-size: 15px; }
-.reqs b { color: #e6e6e6; }
+.reqs b, .install b { color: #e6e6e6; }
+.install + .reqs { margin-top: 18px; }
+.setup .eyebrow { display: flex; margin-bottom: 14px; }
+.setup .setup-mac { margin-top: 30px; padding-top: 28px; border-top: 1px solid var(--line); }
 .faq { display: grid; gap: 10px; }
 .faq details { border-radius: 20px; background: var(--card); border: 1px solid var(--line); transition: border-color .2s; }
 .faq details[open] { border-color: var(--line-2); }

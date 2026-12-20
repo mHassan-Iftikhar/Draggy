@@ -1,14 +1,23 @@
 import type { CSSProperties } from "react";
 import SiteScripts from "@/components/SiteScripts";
 import Icon from "@/components/Icon";
-import { faWindows } from "@fortawesome/free-brands-svg-icons";
+import { faApple, faWindows } from "@fortawesome/free-brands-svg-icons";
 import { faCircleDot as faCircleDotReg, faCopy as faCopyReg, faFolder as faFolderReg } from "@fortawesome/free-regular-svg-icons";
-import { faFilm, faImage, faLayerGroup, faLock, faMusic, faPenRuler, faRotateRight, faShieldHalved, faSliders, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
+import { faDisplay, faFilm, faImage, faLayerGroup, faLock, faMusic, faPenRuler, faRotateRight, faShieldHalved, faSliders, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
-/** Where the Download buttons point. Set NEXT_PUBLIC_DOWNLOAD_URL in Vercel to override. */
-const DOWNLOAD_URL =
-  process.env.NEXT_PUBLIC_DOWNLOAD_URL ||
-  "https://github.com/mHassan-Iftikhar/Draggy/releases/latest/download/Draggy-1.0.0-win-x64.zip";
+/** Where the Download buttons point. Set these in Vercel to override. */
+const RELEASE = "https://github.com/mHassan-Iftikhar/Draggy/releases/latest/download/";
+const WINDOWS_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL || RELEASE + "Draggy-1.0.0-win-x64.zip";
+const MAC_URL = process.env.NEXT_PUBLIC_MAC_DOWNLOAD_URL || RELEASE + "Draggy-1.0.0-macos.dmg";
+
+function Downloads() {
+  return (
+    <div className="ctas">
+      <a className="cta" href={WINDOWS_URL} download><Icon i={faWindows} /> Download for Windows</a>
+      <a className="cta" href={MAC_URL} download><Icon i={faApple} /> Download for Mac</a>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -35,7 +44,7 @@ export default function Home() {
             <a href="#faq">FAQ</a>
           </nav>
     
-          <a className="signin" href={DOWNLOAD_URL} download>Download</a>
+          <a className="signin" href="#download">Download</a>
     
           <button className="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
             <span></span><span></span><span></span>
@@ -48,7 +57,7 @@ export default function Home() {
           <a href="#features" style={{ "--i": "1" } as CSSProperties}>Features</a>
           <a href="#formats" style={{ "--i": "2" } as CSSProperties}>Formats</a>
           <a href="#faq" style={{ "--i": "3" } as CSSProperties}>FAQ</a>
-          <a className="sheet-cta" href={DOWNLOAD_URL} download style={{ "--i": "4" } as CSSProperties}>Download for Windows</a>
+          <a className="sheet-cta" href="#download" style={{ "--i": "4" } as CSSProperties}>Download</a>
         </nav>
     
         <main className="hero-body">
@@ -64,9 +73,9 @@ export default function Home() {
             <span>With One Drag</span>
           </h1>
     
-          <p className="sub anim" style={{ "--d": ".28s" } as CSSProperties}>Hold Shift, drag any file and drop it on a format. Images, audio, video and documents, converted and edited right on your PC.</p>
+          <p className="sub anim" style={{ "--d": ".28s" } as CSSProperties}>Hold Shift, drag any file and drop it on a format. Images, audio, video and documents, converted and edited right on your computer.</p>
     
-          <a className="cta anim-pulse" style={{ "--d": ".4s" } as CSSProperties} href={DOWNLOAD_URL} download>Download for Windows</a>
+          <div className="anim-pulse" style={{ "--d": ".4s" } as CSSProperties}><Downloads /></div>
         </main>
     
         <div className="stats">
@@ -85,7 +94,7 @@ export default function Home() {
       <div className="sec-head reveal">
         <p className="eyebrow"><span className="dots"></span>01 · How it works</p>
         <h2>Shift. Drag. Done.</h2>
-        <p className="sec-sub">Draggy lives in your system tray and waits for one gesture. There's no window to open and nothing to set up. Try it below.</p>
+        <p className="sec-sub">Draggy lives in your system tray, or the menu bar on a Mac, and waits for one gesture. There's no window to open and nothing to set up. Try it below.</p>
       </div>
     
       <div className="demo reveal" id="demo">
@@ -104,7 +113,7 @@ export default function Home() {
       </div>
     
       <div className="steps">
-        <article className="card reveal"><span className="num">01</span><h3>Hold Shift</h3><p>Select one file or a hundred in File Explorer or on your Desktop, then hold <kbd>Shift</kbd>.</p></article>
+        <article className="card reveal"><span className="num">01</span><h3>Hold Shift</h3><p>Select one file or a hundred in File Explorer or Finder, then hold <kbd>Shift</kbd>. On a Mac, press it once the drag has started.</p></article>
         <article className="card reveal"><span className="num">02</span><h3>Drag</h3><p>The format wheel opens under your cursor and shows only the formats your files can become.</p></article>
         <article className="card reveal"><span className="num">03</span><h3>Drop on a format</h3><p>Let go over PNG, MP3, PDF or any other format. A converted copy appears next to the original.</p></article>
       </div>
@@ -115,16 +124,16 @@ export default function Home() {
       <div className="sec-head reveal">
         <p className="eyebrow"><span className="dots"></span>02 · Features</p>
         <h2>Built for the way you already work.</h2>
-        <p className="sec-sub">A native Windows app for the conversions you do every week: quick, private and out of your way.</p>
+        <p className="sec-sub">A native app for Windows and Mac, for the conversions you do every week: quick, private and out of your way.</p>
       </div>
     
       <div className="features">
         <article className="card reveal"><span className="ic"><Icon i={faCircleDotReg} /></span><h3>Instant format wheel</h3><p>A circular picker opens at your cursor and lists only the formats that make sense for your files.</p></article>
-        <article className="card reveal"><span className="ic"><Icon i={faCopyReg} /></span><h3>Batch conversion</h3><p>Select everything with <kbd>Ctrl</kbd>+<kbd>A</kbd> and drag once. Save to a new folder, next to the originals, or anywhere you pick.</p></article>
-        <article className="card reveal"><span className="ic"><Icon i={faWandMagicSparkles} /></span><h3>AI background removal</h3><p>Drop a photo on <b>Remove BG</b> for a transparent PNG. The IS-Net model runs on your PC, so nothing is uploaded.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faCopyReg} /></span><h3>Batch conversion</h3><p>Select everything and drag once. Save to a new folder, next to the originals, or anywhere you pick.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faWandMagicSparkles} /></span><h3>AI background removal</h3><p>Drop a photo on <b>Remove BG</b> for a transparent PNG. It runs on your own computer, so nothing is uploaded.</p></article>
         <article className="card reveal"><span className="ic"><Icon i={faLock} /></span><h3>Private &amp; offline</h3><p>Every conversion happens on your machine. No account, no cloud, no file size limits.</p></article>
         <article className="card reveal"><span className="ic"><Icon i={faShieldHalved} /></span><h3>Originals stay safe</h3><p>Draggy always writes a new file and never overwrites anything. Taken names get (1), (2) and so on.</p></article>
-        <article className="card reveal"><span className="ic"><Icon i={faWindows} /></span><h3>Feels like Windows</h3><p>Follows your light or dark theme and accent colour, lives in the tray and sends a native notification when a job finishes.</p></article>
+        <article className="card reveal"><span className="ic"><Icon i={faDisplay} /></span><h3>Feels at home</h3><p>Built natively for Windows and for macOS. It follows your light or dark theme and accent colour, and tells you when a job finishes.</p></article>
         <article className="card reveal"><span className="ic"><Icon i={faPenRuler} /></span><h3>Built-in editors</h3><p>Crop, adjust colours, add filters and text to photos, or trim, crop and caption video and audio.</p></article>
         <article className="card reveal"><span className="ic"><Icon i={faSliders} /></span><h3>One-drop tools</h3><p>Compress, resize, rotate, enhance, mute, normalize or make a ringtone, each with a single drop on the wheel.</p></article>
         <article className="card reveal"><span className="ic"><Icon i={faLayerGroup} /></span><h3>Modern formats</h3><p>SVG, AVIF, JPEG XL, HEIC and camera RAW go in. AVIF, JXL, HEVC and AV1 come out.</p></article>
@@ -150,7 +159,7 @@ export default function Home() {
     
       <div className="showcase reveal">
         <div className="showcase-copy">
-          <p className="eyebrow"><span className="dots"></span>Editors</p>
+          <p className="eyebrow"><span className="dots"></span>Editors · Windows</p>
           <h3>Small edits, without opening an editor app.</h3>
           <p>Hover <b>Tools ›</b> on the wheel and drop on <b>Edit…</b>. A clean window opens with your file, and saving writes a new copy next to the original.</p>
           <ul className="ticks">
@@ -174,7 +183,7 @@ export default function Home() {
           <ul className="ticks">
             <li>Create and name a new folder in place</li>
             <li>Keep each result next to its original</li>
-            <li>Pick any location with the Windows folder picker</li>
+            <li>Pick any location with the system folder picker</li>
           </ul>
         </div>
         <figure className="shot shot-small">
@@ -201,7 +210,7 @@ export default function Home() {
       </div>
       <div className="format-panel reveal" id="format-panel" role="tabpanel"></div>
     
-      <p className="engine-note reveal">Images use Windows Imaging, so phone photos are rotated correctly. SVGs are drawn by Microsoft Edge. Audio and video use <b>ffmpeg</b>. Documents, spreadsheets and slides use <b>Microsoft Office</b>, with <b>LibreOffice</b> as a fallback. Background removal runs the <b>IS-Net</b> model through ONNX Runtime.</p>
+      <p className="engine-note reveal"><b>On Windows</b>, images use Windows Imaging, so phone photos are rotated correctly. SVGs are drawn by Microsoft Edge. Audio and video use <b>ffmpeg</b>. Documents, spreadsheets and slides use <b>Microsoft Office</b>, with <b>LibreOffice</b> as a fallback. Background removal runs the <b>IS-Net</b> model through ONNX Runtime.<br /><b>On a Mac</b>, images, PDFs, documents and common audio and video formats use what macOS has built in, and background removal uses Apple Vision. <b>ffmpeg</b> adds MP3, WEBM, MKV, OGG and more, and <b>LibreOffice</b> adds spreadsheets and slides.</p>
     </section>
     
     
@@ -240,39 +249,50 @@ export default function Home() {
     
       <div className="setup">
         <div className="card reveal" id="requirements">
-          <p className="eyebrow">Install</p>
+          <p className="eyebrow"><Icon i={faWindows} /> Windows</p>
           <ol className="install">
             <li><span className="num">01</span><span>Download the zip and extract it anywhere, for example <code>D:\Apps\Draggy</code>.</span></li>
             <li><span className="num">02</span><span>Run <code>Draggy.exe</code>. A ring icon appears in the system tray.</span></li>
             <li><span className="num">03</span><span>Optional: right-click the tray icon and choose <b>Start with Windows</b>.</span></li>
           </ol>
-          <p className="eyebrow" style={{ "marginTop": "28px" } as CSSProperties}>Requirements</p>
           <ul className="reqs">
             <li><b>Windows 10 or 11</b>, 64-bit (.NET Framework 4.8 is built in)</li>
             <li><b>ffmpeg</b> for audio, video and WEBP: <code>winget install Gyan.FFmpeg</code></li>
             <li><b>Microsoft Office</b> or <b>LibreOffice</b> for documents, spreadsheets and slides</li>
             <li>About 400 MB of free disk space, including the AI model</li>
           </ul>
+          <p className="eyebrow setup-mac"><Icon i={faApple} /> Mac</p>
+          <ol className="install">
+            <li><span className="num">01</span><span>Open the DMG and drag Draggy into <b>Applications</b>.</span></li>
+            <li><span className="num">02</span><span>Open it. The first time, macOS says it can't check the app, because it isn't signed with a paid Apple developer account. Go to <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.</span></li>
+            <li><span className="num">03</span><span>A ring icon appears in the menu bar. Start dragging a file, then press <kbd>Shift</kbd>.</span></li>
+          </ol>
+          <ul className="reqs">
+            <li><b>macOS 13 or later</b>, Apple silicon or Intel. Background removal needs macOS 14.</li>
+            <li>Optional: <b>ffmpeg</b> for MP3, WEBM, MKV, OGG and the audio tools: <code>brew install ffmpeg</code></li>
+            <li>Optional: <b>LibreOffice</b> for spreadsheets and slides</li>
+          </ul>
         </div>
     
         <div className="faq reveal">
-          <details open><summary>Does Draggy upload my files anywhere?</summary><p>No. Every conversion, including background removal, runs locally on your PC. Draggy never connects to the internet.</p></details>
-          <details><summary>Will Shift-drag move my files by mistake?</summary><p>Not when you drop on the wheel: Draggy answers the drop with "copy", so Explorer keeps your original where it was. If you let go outside the wheel, Explorer moves the file as usual.</p></details>
+          <details open><summary>Does Draggy upload my files anywhere?</summary><p>No. Every conversion, including background removal, runs locally on your computer. Draggy never connects to the internet.</p></details>
+          <details><summary>Will Shift-drag move my files by mistake?</summary><p>Not when you drop on the wheel: Draggy answers the drop with "copy", so your original stays where it was. If you let go outside the wheel, Explorer or Finder handles the drop as usual.</p></details>
           <details><summary>Can I convert many files at once?</summary><p>Yes. Select them all and drag once. The wheel only offers formats every selected file supports, and a short dialog asks where to save.</p></details>
-          <details><summary>Can I crop many photos to the same size?</summary><p>Yes. Drop them on <b>Tools › Crop…</b>, pick an output size such as 1080×1350, and adjust the frame. Every photo is saved at exactly that size.</p></details>
-          <details><summary>How good is the background removal?</summary><p>Draggy uses IS-Net, a high-accuracy model for people, products and objects. A typical photo takes 2–5 seconds on a modern CPU.</p></details>
-          <details><summary>How do I uninstall it?</summary><p>Quit Draggy from the tray, turn off <i>Start with Windows</i> if you enabled it, then delete the folder.</p></details>
+          <details><summary>Can I crop many photos to the same size?</summary><p>Yes. Drop them on <b>Tools › Crop…</b>, and pick an output size such as 1080×1350. On Windows you can also adjust the frame. Every photo is saved at exactly that size.</p></details>
+          <details><summary>How good is the background removal?</summary><p>On Windows, Draggy uses IS-Net, a high-accuracy model for people, products and objects. A typical photo takes 2–5 seconds on a modern CPU. On a Mac it uses the subject detection built into macOS 14 and later.</p></details>
+          <details><summary>Is the Mac version the same?</summary><p>The wheel, batch conversion, background removal and one-drop tools are the same idea on both. The full <b>Edit…</b> windows for photos, video and audio are only on Windows for now, and a few formats differ. The Mac wheel shows only what your Mac can make.</p></details>
+          <details><summary>How do I uninstall it?</summary><p>On Windows, run <b>Uninstall.exe</b> in the Draggy folder. On a Mac, turn off <i>Open at Login</i> if you enabled it, quit Draggy from the menu bar and move it to the Trash.</p></details>
         </div>
       </div>
     </section>
     
     
-    <section className="final reveal">
+    <section className="final reveal" id="download">
       <img className="final-logo" src="/assets/logo.webp" alt="" width="52" height="52" />
       <h2 className="final-title">Convert It With One Drag</h2>
       <p className="sec-sub">Images, audio, video, documents and AI background removal, from the file you're already holding.</p>
-      <a className="cta" href={DOWNLOAD_URL} download>Download for Windows</a>
-      <p className="meta">Windows 10 &amp; 11 · 64-bit · Zip · 163 MB · v1.0.0</p>
+      <Downloads />
+      <p className="meta">Windows 10 &amp; 11 · 64-bit · Zip · 163 MB<br />macOS 13 or later · Apple silicon &amp; Intel · DMG · 1.3 MB</p>
     </section>
     
     <footer className="footer">
@@ -280,7 +300,7 @@ export default function Home() {
       <nav className="foot-links" aria-label="Footer">
         <a href="#how">How it works</a><a href="#features">Features</a><a href="#formats">Formats</a><a href="#requirements">Requirements</a><a href="#faq">FAQ</a>
       </nav>
-      <p className="foot-legal">© 2026 Draggy · Made for Windows</p>
+      <p className="foot-legal">© 2026 Draggy · Made for Windows &amp; Mac</p>
     </footer>
     
     </div>

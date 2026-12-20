@@ -1,6 +1,8 @@
 # Draggy
 
-Change a file's format with one gesture on Windows.
+Change a file's format with one gesture, on Windows and macOS.
+
+This page describes the Windows app. See [macOS](#macos) for the Mac version.
 
 **Hold Shift and drag a file in File Explorer (or on the Desktop).** A circular wheel of formats opens under
 your cursor. Drop the file on a format, and the converted copy appears next to the original. The original file is
@@ -89,6 +91,32 @@ Requirements:
 - ffmpeg for audio, video and WEBP: `winget install Gyan.FFmpeg`
 - Microsoft Office or LibreOffice for documents.
 
+## macOS
+
+`mac/` holds a native Swift version of Draggy for macOS 13 or later, on Apple silicon and Intel. Download
+`Draggy-1.0.0-macos.dmg` from the latest release and drag Draggy into Applications.
+
+The app isn't notarized (that needs a paid Apple developer account), so macOS blocks it the first time. Open it
+once, then go to **System Settings › Privacy & Security** and click **Open Anyway**.
+
+**Start dragging files in Finder, then press Shift.** The wheel opens under the pointer. Draggy lives in the menu bar.
+
+| Engine | What it adds |
+|--------|--------------|
+| Built in | Images to PNG, JPG, WEBP, HEIC, PDF, GIF, TIFF, BMP, ICO, TGA; MP4, MOV, M4V, HEVC, GIF, M4A, WAV, FLAC, AIFF; documents to PDF, DOCX, DOC, RTF, ODT, TXT, HTML; PDF to images or text |
+| macOS 14 or later | Remove BG (Apple Vision, offline) |
+| ffmpeg (`brew install ffmpeg`) | MP3, OGG, OPUS, WEBM, MKV, AV1, AVI, WMV, MPG, FLV, AVIF, and most audio tools |
+| LibreOffice | Spreadsheets and slides |
+
+The wheel only offers what the engines on your Mac can make. The **Edit…** windows are only on Windows for now. On a
+Mac, Crop, Trim, Resize, Compress and Speed ask for their settings in a small dialog.
+
+To build it, run `bash mac/build.sh` on a Mac with Xcode's command line tools. GitHub Actions
+(`.github/workflows/macos.yml`) builds the DMG, converts sample files to every format on the wheel, and drags a file
+from Finder onto the wheel.
+
+To remove it, turn off *Open at Login* if you enabled it, quit Draggy from the menu bar and move it to the Trash.
+
 ## How it works
 
 - `src/Native.cs`: a global low-level mouse hook. When the left button is held, the mouse moves more than 10 px and
@@ -116,6 +144,6 @@ npm run build
 ```
 
 To deploy on Vercel, import the repository and set **Root Directory** to `website` (the framework is detected as
-Next.js). The Download buttons point to the latest GitHub Release asset `Draggy-1.0.0-win-x64.zip`; run
-`package.ps1` to build that zip into `release/`, then attach it to a release. Set `NEXT_PUBLIC_DOWNLOAD_URL` to use a
-different link.
+Next.js). The Download buttons point to the latest GitHub Release assets: `Draggy-1.0.0-win-x64.zip`, built into
+`release/` by `package.ps1`, and `Draggy-1.0.0-macos.dmg`, built by GitHub Actions. Set `NEXT_PUBLIC_DOWNLOAD_URL` or
+`NEXT_PUBLIC_MAC_DOWNLOAD_URL` to use different links.

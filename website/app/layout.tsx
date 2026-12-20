@@ -8,14 +8,14 @@ const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], display
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://draggy-delta.vercel.app";
 const TITLE = "Draggy — Convert Anything With One Drag";
 const DESCRIPTION =
-  "Draggy is a free Windows app: hold Shift, drag files, drop them on a format. Convert images, audio, video and Office documents in batches, edit them, or remove image backgrounds with offline AI.";
+  "Draggy is a free app for Windows and Mac: hold Shift, drag files, drop them on a format. Convert images, audio, video and Office documents in batches, edit them, or remove image backgrounds with offline AI.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "Draggy",
-  keywords: ["file converter", "Windows", "batch convert", "image converter", "video converter", "PDF", "remove background", "HEIC to JPG"],
+  keywords: ["file converter", "Windows", "macOS", "Mac", "batch convert", "image converter", "video converter", "PDF", "remove background", "HEIC to JPG"],
   alternates: { canonical: "/" },
   icons: { icon: { url: "/assets/favicon.svg", type: "image/svg+xml" } },
   openGraph: {
