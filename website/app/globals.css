@@ -353,6 +353,16 @@ body.menu-open .header { z-index: 22; }
 .faq a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .faq details p { margin: 0; padding: 0 22px 20px; color: var(--muted); font-size: 15px; }
 
+/* first launch on a Mac */
+.mac-open { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; margin-bottom: 14px; scroll-margin-top: 64px; }
+.mac-open .eyebrow { display: flex; margin-bottom: 14px; }
+.mac-open details { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid var(--line); }
+.mac-open summary { cursor: pointer; font-weight: 500; font-size: 15px; }
+.mac-open details p { margin: 12px 0; }
+.mac-open details code { display: block; width: fit-content; max-width: 100%; padding: 10px 14px; }
+.install a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 720px) { .mac-open { grid-template-columns: minmax(0, 1fr); } }
+
 /* final + footer */
 .final { max-width: 760px; margin: 0 auto; padding: clamp(100px, 14vw, 180px) var(--gutter) clamp(80px, 10vw, 120px); text-align: center; display: flex; flex-direction: column; align-items: center; }
 .final-logo { width: 56px; height: 56px; padding: 12px; border-radius: 50%; background: #fff; margin-bottom: 26px; }
@@ -380,6 +390,7 @@ body.menu-open .header { z-index: 22; }
 .reveal.is-in { opacity: 1; transform: none; filter: blur(0); }
 
 /* ================================================================ DEMO */
+@media (max-width: 720px) { .content { overflow-x: clip; } } /* the flying demo file must not widen the page on phones */
 .demo { position: relative; user-select: none; -webkit-user-select: none; }
 .window { border-radius: 24px; overflow: hidden; background: #0b0b0c; border: 1px solid var(--line-2); box-shadow: 0 40px 100px -30px rgba(255,255,255,.08); }
 .win-bar { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 18px; border-bottom: 1px solid var(--line); }

@@ -250,6 +250,25 @@ export default function Home() {
         <h2>Set up in a minute.</h2>
       </div>
     
+      <div className="card mac-open reveal" id="mac-open">
+        <div>
+          <p className="eyebrow"><Icon i={faApple} /> First launch on a Mac</p>
+          <h3>Mac says “Draggy” Not Opened?</h3>
+          <p>Apple shows this for apps without a paid developer signature. It doesn't mean malware was found. You can allow Draggy in a minute, once per download.</p>
+        </div>
+        <ol className="install">
+          <li><span className="num">01</span><span>Drag Draggy into <b>Applications</b> and open it from there. When the warning appears, click <b>Done</b>, not Move to Bin.</span></li>
+          <li><span className="num">02</span><span>Open <b>System Settings › Privacy &amp; Security</b> and scroll down to <b>Security</b>.</span></li>
+          <li><span className="num">03</span><span>Next to the message about Draggy, click <b>Open Anyway</b> and enter your Mac password.</span></li>
+          <li><span className="num">04</span><span>Draggy opens and its ring icon appears in the menu bar. Start dragging a file in Finder, then press <kbd>Shift</kbd>.</span></li>
+        </ol>
+        <details>
+          <summary>No Open Anyway button?</summary>
+          <p>It only shows for about an hour after a blocked launch. Open Draggy again, click <b>Done</b>, and go straight back to that page. If it's still blocked, open <b>Terminal</b>, paste this and press Return. It removes the “downloaded from the internet” mark from Draggy only, so use it only if you got Draggy from this site.</p>
+          <code>xattr -d com.apple.quarantine /Applications/Draggy.app</code>
+        </details>
+      </div>
+
       <div className="setup">
         <div className="card reveal" id="requirements">
           <p className="eyebrow"><Icon i={faWindows} /> Windows</p>
@@ -267,7 +286,7 @@ export default function Home() {
           <p className="eyebrow setup-mac"><Icon i={faApple} /> Mac</p>
           <ol className="install">
             <li><span className="num">01</span><span>Open the DMG and drag Draggy into <b>Applications</b>.</span></li>
-            <li><span className="num">02</span><span>Open it. If macOS says “Draggy” Not Opened, click <b>Done</b>. Then go to <b>System Settings › Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. You only do this once.</span></li>
+            <li><span className="num">02</span><span>Open it. If macOS blocks it, follow the <a href="#mac-open">steps for the first launch</a>. You only do this once per download.</span></li>
             <li><span className="num">03</span><span>A ring icon appears in the menu bar. Start dragging a file, then press <kbd>Shift</kbd>.</span></li>
           </ol>
           <ul className="reqs">
@@ -296,7 +315,7 @@ export default function Home() {
       <h2 className="final-title">Convert It With One Drag</h2>
       <p className="sec-sub">Images, audio, video, documents and AI background removal, from the file you're already holding.</p>
       <Downloads />
-      <p className="meta">Windows 10 &amp; 11 · 64-bit · Zip · 163 MB<br />macOS 13 or later · Apple silicon &amp; Intel · DMG · 1.3 MB<br />Made by <a href={LINKEDIN} target="_blank" rel="noopener">Hassan Iftikhar</a></p>
+      <p className="meta">Windows 10 &amp; 11 · 64-bit · Zip · 163 MB<br />macOS 13 or later · Apple silicon &amp; Intel · DMG · 1.3 MB<br /><a href="#mac-open">How to open it on a Mac</a><br />Made by <a href={LINKEDIN} target="_blank" rel="noopener">Hassan Iftikhar</a></p>
     </section>
     
     <footer className="footer">

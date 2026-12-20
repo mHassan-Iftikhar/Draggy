@@ -448,6 +448,6 @@ function initSmoothScroll(reduceMotion) {
     if (!top && !el) return;
     e.preventDefault();
     if (history.pushState) history.pushState(null, "", top ? location.pathname : hash);
-    animateTo(el ? el.getBoundingClientRect().top + window.scrollY - 16 : 0);
+    animateTo(el ? el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 16) : 0);
   });
 }
