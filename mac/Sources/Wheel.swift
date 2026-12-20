@@ -88,7 +88,7 @@ final class WheelView: NSView {
                 s.close(); accent.setFill(); s.fill()
             }
             let t = targets[i]
-            text(t.label, at: point((rIn + rOut) / 2, a), size: t.label.count > 5 ? 12.5 : 14, weight: .semibold,
+            text(t.label, at: point((rIn + rOut) / 2, a), size: t.label.count > 8 ? 11.5 : t.label.count > 5 ? 12.5 : 14, weight: .semibold,
                  color: i == hover ? onAccent : t.isMenu ? .controlAccentColor : .labelColor, width: 78)
         }
 

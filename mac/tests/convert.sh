@@ -47,11 +47,14 @@ check() { # one sample file, every format and tool on its wheel
       first=$(echo "$out" | grep "^$W" | head -1)
       if right "$first" "${first##*.}"; then echo "  ok   $id -> $(basename "$first") ($(file -b "$first" | cut -c1-60))"
       else echo "  BAD  $id -> $out ($(file -b "$first"))"; bad=$((bad+1)); fi
-    elif [[ $out == *"clear subject"* || $out == *"small as it gets"* ]]; then echo "  ok   $id said: $out"
+    elif [[ $out == *"clear subject"* || $out == *"small as it gets"* || ( $out == *"no sound"* && $f == silent* ) ]]; then echo "  ok   $id said: $out"
     else echo "  FAIL $id: $out"; bad=$((bad+1)); fi
   done
   echo "$n $bad" > "$W/$f.count"
 }
+# Something with a clear subject, for Remove BG.
+p=$(ls /Library/User\ Pictures/Animals/*.heic 2>/dev/null | head -1); echo "subject: $p"
+[ -n "$p" ] && sips -s format jpeg "$p" --out subject.jpg >/dev/null && "$D" --convert subject.jpg removebg "$W/out"
 samples="photo.jpg alpha.png logo.svg clip.mp4 silent.mov web.webm song.wav song2.mp3 notes.txt page.html notes.docx notes.pdf sheet.csv"
 for f in $samples; do check "$f" > "$W/$f.log" 2>&1 & done
 wait

@@ -370,14 +370,21 @@ enum Engine {
         return x
     }
     private static func tempo(_ x: Double) -> String { x < 0.5 ? "atempo=0.5,atempo=\(x / 0.5)" : x > 2 ? "atempo=2,atempo=\(x / 2)" : "atempo=\(x)" }
+    private static func hasSound(_ u: URL) -> Bool {
+        let a = AVURLAsset(url: u)
+        if !a.tracks(withMediaType: .video).isEmpty { return !a.tracks(withMediaType: .audio).isEmpty }
+        return probe(u, ["-select_streams", "a", "-show_entries", "stream=codec_type"])?.isEmpty == false
+    }
+    /// Asks ffprobe (it ships with ffmpeg) about formats Apple's frameworks can't open.
+    private static func probe(_ u: URL, _ what: [String]) -> String? {
+        guard let f = ffmpeg else { return nil }
+        let exe = URL(fileURLWithPath: f).deletingLastPathComponent().appendingPathComponent("ffprobe").path
+        return try? run(exe, ["-v", "error"] + what + ["-of", "csv=p=0", u.path]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
     private static func seconds(_ u: URL) -> Double {
         let d = CMTimeGetSeconds(AVURLAsset(url: u).duration)
         if d.isFinite, d > 0 { return d }
-        // Formats Apple's frameworks can't open: ask ffprobe, which ships with ffmpeg.
-        guard let f = ffmpeg else { return 0 }
-        let probe = URL(fileURLWithPath: f).deletingLastPathComponent().appendingPathComponent("ffprobe").path
-        let s = try? run(probe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", u.path])
-        return Double((s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+        return Double(probe(u, ["-show_entries", "format=duration"]) ?? "") ?? 0
     }
 
     // MARK: video
@@ -422,8 +429,10 @@ enum Engine {
         case "wmv": return try go("", id, ["-vf", even, "-c:v", "wmv2", "-q:v", "4", "-c:a", "wmav2"])
         case "mpg": return try go("", id, ["-vf", even, "-r", "25", "-c:v", "mpeg2video", "-q:v", "4", "-c:a", "mp2", "-b:a", "192k"])
         case "flv": return try go("", id, av(even, h264(22), ["-ar", "44100"] + aac))
-        case "mp3": return try go("", id, ["-vn"] + audioArgs("mp3"))
-        case "m4a": return try go("", id, ["-vn"] + audioArgs("m4a"), native: { try export(src, $0, .m4a, AVAssetExportPresetAppleM4A) })
+        case "mp3", "m4a":
+            guard hasSound(src) else { throw Failure("This video has no sound") }
+            if id == "mp3" { return try go("", id, ["-vn"] + audioArgs("mp3")) }
+            return try go("", id, ["-vn"] + audioArgs("m4a"), native: { try export(src, $0, .m4a, AVAssetExportPresetAppleM4A) })
         case "gif":
             return try go("", id, ["-filter_complex", "[0:v]fps=12,scale='min(480,iw)':-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse", "-loop", "0"],
                           native: { try gif(src, $0) })

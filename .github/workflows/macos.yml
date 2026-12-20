@@ -48,7 +48,7 @@ jobs:
           $D --wheel wheel-light.png - png /tmp/t/in/photo.jpg
           DRAGGY_DARK=1 $D --wheel wheel-tools.png menu:tools tool:resize /tmp/t/in/photo.jpg
           DRAGGY_DARK=1 $D --wheel wheel-video.png - mp4 /tmp/t/in/web.webm /tmp/t/in/clip.mp4
-          cp /tmp/t/in/photo.jpg /tmp/t/in/notes.pdf /tmp/t/out/photo\ * /tmp/t/out/logo.png /tmp/t/out/alpha.webp . || true
+          cp /tmp/t/in/photo.jpg /tmp/t/in/notes.pdf /tmp/t/out/photo\ * /tmp/t/out/logo.png /tmp/t/out/alpha.webp /tmp/t/in/subject.jpg /tmp/t/out/subject\ * . || true
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: 'shots-${{ matrix.engines }}', path: shots }

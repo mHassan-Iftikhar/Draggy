@@ -26,7 +26,7 @@ read -r dx dy <<< "$(python3 -c '
 import sys, math
 ids = sys.argv[1].split(); a = 2 * math.pi * ids.index("png") / len(ids)
 print(round(114 * math.sin(a)), round(-114 * math.cos(a)))' "$ids")"
-build/drag "${DRAG_X:-210}" "${DRAG_Y:-250}" "$dx" "$dy" "$S/finder-wheel.png"
+build/drag "${DRAG_X:-534}" "${DRAG_Y:-253}" "$dx" "$dy" "$S/finder-wheel.png"
 sleep 2; screencapture -x "$S/finder-after.png"
 ls -la "$T"
 file "$T/photo.png" | grep "PNG image" && [ -f "$T/photo.jpg" ] && echo "PASS: dropped on PNG, original kept"
