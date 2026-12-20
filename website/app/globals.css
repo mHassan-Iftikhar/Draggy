@@ -370,7 +370,10 @@ body.menu-open .header { z-index: 22; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .foot-links a { color: var(--muted); font-size: 14px; transition: color .2s; }
 .foot-links a:hover { color: #fff; }
-.foot-legal { margin: 0; color: #5c5c5c; font-size: 13px; }
+.foot-legal { margin: 0; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 10px; }
+.foot-legal a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--pill-dark); color: #fff; font-size: 15px; transition: background .2s; }
+.foot-legal a:hover { background: #3a3a3d; }
+.meta a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
 /* scroll reveal */
 .reveal { opacity: 0; transform: translateY(22px) scale(.98); filter: blur(6px); transition: opacity .85s var(--ease), transform .85s var(--ease), filter .85s var(--ease); }

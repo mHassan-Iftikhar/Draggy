@@ -136,6 +136,10 @@ To remove it, turn off *Open at Login* if you enabled it, quit Draggy from the m
 Note: Shift+drag in Explorer normally means "move". If you release **outside** the wheel, Explorer moves the file as
 it usually would.
 
+## Author
+
+Made by Hassan Iftikhar · [LinkedIn](https://www.linkedin.com/in/hassaniftikhardev) · [GitHub](https://github.com/mHassan-Iftikhar)
+
 ## Website
 
 The landing page in `website/` is a Next.js 16 app (App Router, TypeScript).

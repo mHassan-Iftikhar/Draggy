@@ -12,6 +12,8 @@ using WinForms = System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Draggy")]
 [assembly: System.Reflection.AssemblyProduct("Draggy")]
+[assembly: System.Reflection.AssemblyCompany("Hassan Iftikhar")]
+[assembly: System.Reflection.AssemblyCopyright("© 2026 Hassan Iftikhar")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 namespace Draggy

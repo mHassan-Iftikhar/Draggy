@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import SiteScripts from "@/components/SiteScripts";
 import Icon from "@/components/Icon";
-import { faApple, faWindows } from "@fortawesome/free-brands-svg-icons";
+import { faApple, faGithub, faLinkedinIn, faWindows } from "@fortawesome/free-brands-svg-icons";
 import { faCircleDot as faCircleDotReg, faCopy as faCopyReg, faFolder as faFolderReg } from "@fortawesome/free-regular-svg-icons";
 import { faDisplay, faFilm, faImage, faLayerGroup, faLock, faMusic, faPenRuler, faRotateRight, faShieldHalved, faSliders, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
@@ -9,6 +9,9 @@ import { faDisplay, faFilm, faImage, faLayerGroup, faLock, faMusic, faPenRuler, 
 const RELEASE = "https://github.com/mHassan-Iftikhar/Draggy/releases/latest/download/";
 const WINDOWS_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL || RELEASE + "Draggy-1.0.0-win-x64.zip";
 const MAC_URL = process.env.NEXT_PUBLIC_MAC_DOWNLOAD_URL || RELEASE + "Draggy-1.0.0-macos.dmg";
+
+const GITHUB = "https://github.com/mHassan-Iftikhar";
+const LINKEDIN = "https://www.linkedin.com/in/hassaniftikhardev";
 
 function Downloads() {
   return (
@@ -276,7 +279,7 @@ export default function Home() {
     
         <div className="faq reveal">
           <details open><summary>Does Draggy upload my files anywhere?</summary><p>No. Every conversion, including background removal, runs locally on your computer. Draggy never connects to the internet.</p></details>
-          <details><summary>Why do Windows and macOS show a warning?</summary><p>Because Draggy doesn't have a paid developer signature yet, so Microsoft and Apple can't confirm who made it. They show the same warning for any new unsigned app, and it doesn't mean malware was found. The source code is on <a href="https://github.com/mHassan-Iftikhar/Draggy">GitHub</a>. Only download Draggy from this site or from there.</p></details>
+          <details><summary>Why do Windows and macOS show a warning?</summary><p>Draggy is made by <a href={LINKEDIN}>Hassan Iftikhar</a>. It doesn't have a paid developer signature yet, so Microsoft and Apple can't confirm that for you and show the developer as unknown. They do this for any new unsigned app, and it doesn't mean malware was found. The source code is on <a href="https://github.com/mHassan-Iftikhar/Draggy">GitHub</a>. Only download Draggy from this site or from there.</p></details>
           <details><summary>Will Shift-drag move my files by mistake?</summary><p>Not when you drop on the wheel: Draggy answers the drop with "copy", so your original stays where it was. If you let go outside the wheel, Explorer or Finder handles the drop as usual.</p></details>
           <details><summary>Can I convert many files at once?</summary><p>Yes. Select them all and drag once. The wheel only offers formats every selected file supports, and a short dialog asks where to save.</p></details>
           <details><summary>Can I crop many photos to the same size?</summary><p>Yes. Drop them on <b>Tools › Crop…</b>, and pick an output size such as 1080×1350. On Windows you can also adjust the frame. Every photo is saved at exactly that size.</p></details>
@@ -293,7 +296,7 @@ export default function Home() {
       <h2 className="final-title">Convert It With One Drag</h2>
       <p className="sec-sub">Images, audio, video, documents and AI background removal, from the file you're already holding.</p>
       <Downloads />
-      <p className="meta">Windows 10 &amp; 11 · 64-bit · Zip · 163 MB<br />macOS 13 or later · Apple silicon &amp; Intel · DMG · 1.3 MB</p>
+      <p className="meta">Windows 10 &amp; 11 · 64-bit · Zip · 163 MB<br />macOS 13 or later · Apple silicon &amp; Intel · DMG · 1.3 MB<br />Made by <a href={LINKEDIN} target="_blank" rel="noopener">Hassan Iftikhar</a></p>
     </section>
     
     <footer className="footer">
@@ -301,7 +304,11 @@ export default function Home() {
       <nav className="foot-links" aria-label="Footer">
         <a href="#how">How it works</a><a href="#features">Features</a><a href="#formats">Formats</a><a href="#requirements">Requirements</a><a href="#faq">FAQ</a>
       </nav>
-      <p className="foot-legal">© 2026 Draggy · Made for Windows &amp; Mac</p>
+      <p className="foot-legal">
+        <span>© 2026 Draggy · Made by Hassan Iftikhar</span>
+        <a href={LINKEDIN} target="_blank" rel="me noopener" aria-label="Hassan Iftikhar on LinkedIn"><Icon i={faLinkedinIn} /></a>
+        <a href={GITHUB} target="_blank" rel="me noopener" aria-label="Hassan Iftikhar on GitHub"><Icon i={faGithub} /></a>
+      </p>
     </footer>
     
     </div>

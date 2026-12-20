@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "Draggy",
+  authors: [{ name: "Hassan Iftikhar", url: "https://www.linkedin.com/in/hassaniftikhardev" }],
+  creator: "Hassan Iftikhar",
   keywords: ["file converter", "Windows", "macOS", "Mac", "batch convert", "image converter", "video converter", "PDF", "remove background", "HEIC to JPG"],
   alternates: { canonical: "/" },
   icons: { icon: { url: "/assets/favicon.svg", type: "image/svg+xml" } },

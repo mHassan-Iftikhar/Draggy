@@ -179,6 +179,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = add("Drag a file, press Shift, drop on a format")
         m.addItem(.separator())
         _ = add("How to use Draggy…", #selector(help))
+        _ = add("Made by Hassan Iftikhar", #selector(author))
         add("Open at Login", #selector(login)).state = SMAppService.mainApp.status == .enabled ? .on : .off
         m.addItem(.separator())
         _ = add("ffmpeg: " + (Engine.ffmpeg != nil ? "installed" : "not installed"))
@@ -187,6 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = add("Quit Draggy", #selector(quit), "q")
     }
     @objc private func help() { Prompts.welcome() }
+    @objc private func author() { NSWorkspace.shared.open(URL(string: "https://www.linkedin.com/in/hassaniftikhardev")!) }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func login() {
         do {

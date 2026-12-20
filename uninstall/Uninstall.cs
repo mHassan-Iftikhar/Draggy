@@ -15,6 +15,12 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyTitle("Uninstall Draggy")]
+[assembly: System.Reflection.AssemblyProduct("Draggy")]
+[assembly: System.Reflection.AssemblyCompany("Hassan Iftikhar")]
+[assembly: System.Reflection.AssemblyCopyright("© 2026 Hassan Iftikhar")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+
 namespace DraggyUninstall
 {
     static class Program
