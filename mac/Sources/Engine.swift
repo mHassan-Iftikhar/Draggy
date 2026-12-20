@@ -320,7 +320,9 @@ enum Engine {
         switch id {
         case "tool:trim":
             let (a, b) = try range(o)
-            return try af(["-ss", "\(a)"] + (b.map { ["-to", "\($0)"] } ?? []), " (trimmed)")
+            var cut = ["-ss", "\(a)"]
+            if let b = b { cut += ["-to", "\(b)"] }
+            return try af(cut, " (trimmed)")
         case "tool:speed": return try af(["-af", tempo(try speed(o))], " (\(o["x"] ?? "1.5")x)")
         case "tool:normalize": return try af(["-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100"], " (normalized)")
         case "tool:mono": return try af(["-ac", "1"], " (mono)")
@@ -390,33 +392,36 @@ enum Engine {
         func go(_ suffix: String, _ ext: String, _ args: [String], native: ((URL) throws -> Void)? = nil) throws -> URL {
             try write(src, dir, suffix, ext) { t in
                 if ffmpeg == nil, let n = native { try n(t); return }
-                try ff(["-i", src.path] + args + (["mp4", "mov", "m4v"].contains(ext) ? ["-movflags", "+faststart"] : []) + [t.path])
+                var all = ["-i", src.path] + args
+                if ["mp4", "mov", "m4v"].contains(ext) { all += ["-movflags", "+faststart"] }
+                try ff(all + [t.path])
             }
         }
         let aac = ["-c:a", "aac", "-b:a", "160k"]
+        func av(_ filter: String, _ v: [String], _ a: [String]) -> [String] { var x = ["-vf", filter]; x += v; x += a; return x }
         // The short side, so portrait clips work too.
         func scale(_ h: Int) -> String { h <= 0 ? even : "scale='if(gt(iw,ih),-2,min(iw,\(h)))':'if(gt(iw,ih),min(ih,\(h)),-2)'" }
         func preset(_ h: Int) -> String {
             h >= 2160 ? AVAssetExportPreset3840x2160 : h >= 1080 ? AVAssetExportPreset1920x1080 : h >= 720 ? AVAssetExportPreset1280x720 : AVAssetExportPreset640x480
         }
         switch id {
-        case "mp4": return try go("", id, ["-vf", even] + h264(20) + aac, native: { try export(src, $0, .mp4) })
-        case "m4v": return try go("", id, ["-vf", even] + h264(20) + aac, native: { try export(src, $0, .m4v) })
-        case "mov": return try go("", id, ["-vf", even] + h264(20) + aac, native: { try export(src, $0, .mov) })
+        case "mp4": return try go("", id, av(even, h264(20), aac), native: { try export(src, $0, .mp4) })
+        case "m4v": return try go("", id, av(even, h264(20), aac), native: { try export(src, $0, .m4v) })
+        case "mov": return try go("", id, av(even, h264(20), aac), native: { try export(src, $0, .mov) })
         case "mp4:hevc":
             let v = has("libx265") != nil ? ["-c:v", "libx265", "-preset", "fast", "-crf", "26", "-pix_fmt", "yuv420p"] : ["-c:v", "hevc_videotoolbox", "-q:v", "55"]
-            return try go(" (hevc)", "mp4", ["-vf", even] + v + ["-tag:v", "hvc1"] + aac, native: { try export(src, $0, .mp4, AVAssetExportPresetHEVCHighestQuality) })
+            return try go(" (hevc)", "mp4", av(even, v, ["-tag:v", "hvc1"] + aac), native: { try export(src, $0, .mp4, AVAssetExportPresetHEVCHighestQuality) })
         case "mp4:av1":
             let v = has("libsvtav1") != nil ? ["-c:v", "libsvtav1", "-preset", "8", "-crf", "32"] : ["-c:v", "libaom-av1", "-cpu-used", "6", "-crf", "32"]
-            return try go(" (av1)", "mp4", ["-vf", even] + v + ["-pix_fmt", "yuv420p"] + aac)
+            return try go(" (av1)", "mp4", av(even, v, ["-pix_fmt", "yuv420p"] + aac))
         case "webm":
             return try go("", id, ["-vf", even, "-c:v", "libvpx-vp9", "-crf", "32", "-b:v", "0", "-row-mt", "1", "-cpu-used", "4", "-pix_fmt", "yuv420p",
                                    "-c:a", has("libopus", "libvorbis") ?? "libopus", "-b:a", "128k"])
-        case "mkv": return try go("", id, ["-vf", even] + h264(20) + aac)
+        case "mkv": return try go("", id, av(even, h264(20), aac))
         case "avi": return try go("", id, ["-vf", even, "-c:v", "mpeg4", "-q:v", "4", "-c:a", has("libmp3lame") ?? "ac3"])
         case "wmv": return try go("", id, ["-vf", even, "-c:v", "wmv2", "-q:v", "4", "-c:a", "wmav2"])
         case "mpg": return try go("", id, ["-vf", even, "-r", "25", "-c:v", "mpeg2video", "-q:v", "4", "-c:a", "mp2", "-b:a", "192k"])
-        case "flv": return try go("", id, ["-vf", even, "-ar", "44100"] + h264(22) + aac)
+        case "flv": return try go("", id, av(even, h264(22), ["-ar", "44100"] + aac))
         case "mp3": return try go("", id, ["-vn"] + audioArgs("mp3"))
         case "m4a": return try go("", id, ["-vn"] + audioArgs("m4a"), native: { try export(src, $0, .m4a, AVAssetExportPresetAppleM4A) })
         case "gif":
@@ -431,21 +436,23 @@ enum Engine {
         case "tool:mute":
             let e = Formats.normExt(src)
             return try go(" (muted)", e, ["-c:v", "copy", "-an"], native: { try export(src, $0, e == "mov" ? .mov : e == "m4v" ? .m4v : .mp4, mute: true) })
-        case "tool:rotate": return try go(" (rotated)", "mp4", ["-vf", "transpose=1," + even] + h264(20) + aac)
+        case "tool:rotate": return try go(" (rotated)", "mp4", av("transpose=1," + even, h264(20), aac))
         case "tool:speed":
             let x = try speed(o)
-            return try go(" (\(o["x"] ?? "1.5")x)", "mp4", ["-vf", "setpts=PTS/\(x)," + even, "-af", tempo(x)] + h264(20) + aac)
+            return try go(" (\(o["x"] ?? "1.5")x)", "mp4", av("setpts=PTS/\(x)," + even, h264(20), ["-af", tempo(x)] + aac))
         case "tool:trim":
             let (a, b) = try range(o)
-            return try go(" (trimmed)", "mp4", ["-ss", "\(a)"] + (b.map { ["-to", "\($0)"] } ?? []) + ["-vf", even] + h264(20) + aac,
+            var cut = ["-ss", "\(a)"]
+            if let b = b { cut += ["-to", "\(b)"] }
+            return try go(" (trimmed)", "mp4", cut + av(even, h264(20), aac),
                           native: { try export(src, $0, .mp4, from: a, to: b) })
         case "tool:resize":
             let h = Int(o["h"] ?? "") ?? 720
-            return try go(" (\(h)p)", "mp4", ["-vf", scale(h)] + h264(22) + aac, native: { try export(src, $0, .mp4, preset(h)) })
+            return try go(" (\(h)p)", "mp4", av(scale(h), h264(22), aac), native: { try export(src, $0, .mp4, preset(h)) })
         case "tool:compress":
             let h = Int(o["h"] ?? "") ?? 1080, crf = Int(o["crf"] ?? "") ?? 28
             let limit = min(h == 0 ? 1080 : h, crf >= 32 ? 480 : crf >= 28 ? 720 : 1080)
-            let u = try go(" (compressed)", "mp4", ["-vf", scale(h)] + h264(crf) + ["-c:a", "aac", "-b:a", "128k"], native: { try export(src, $0, .mp4, preset(limit)) })
+            let u = try go(" (compressed)", "mp4", av(scale(h), h264(crf), ["-c:a", "aac", "-b:a", "128k"]), native: { try export(src, $0, .mp4, preset(limit)) })
             return try notBigger(u, than: src)
         default: throw Failure("Can't convert to \(id.uppercased())")
         }
