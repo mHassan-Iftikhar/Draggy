@@ -16,8 +16,8 @@ const LINKEDIN = "https://www.linkedin.com/in/hassaniftikhardev";
 function Downloads() {
   return (
     <div className="ctas">
-      <a className="cta" href={WINDOWS_URL} download><Icon i={faWindows} /> Download for Windows</a>
-      <a className="cta" href={MAC_URL} download><Icon i={faApple} /> Download for Mac</a>
+      <a className="cta" href={WINDOWS_URL} download data-download="windows"><Icon i={faWindows} /> Download for Windows</a>
+      <a className="cta" href={MAC_URL} download data-download="mac"><Icon i={faApple} /> Download for Mac</a>
     </div>
   );
 }

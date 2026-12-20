@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
 // Self-hosted by Next at build time: no request to Google, no render-blocking stylesheet, no layout shift.
@@ -47,7 +48,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
         <link rel="preload" as="image" href="/assets/hero-poster.webp" fetchPriority="high" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
