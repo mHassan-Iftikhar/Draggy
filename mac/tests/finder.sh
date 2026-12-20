@@ -1,5 +1,6 @@
 #!/bin/bash
 # End to end: opens the real app, drags a JPG out of a Finder window, presses Shift, and drops it on PNG.
+# Then again, through the Tools sub-wheel onto Rotate.
 set -u
 cd "$(dirname "$0")/.."; mkdir -p ../shots build; S=$(cd ../shots && pwd)
 T=$HOME/draggy-test; rm -rf "$T"; mkdir "$T"; sips -Z 800 -s format jpeg "/System/Library/Desktop Pictures/iMac Blue.heic" --out "$T/photo.jpg" >/dev/null
@@ -7,7 +8,7 @@ swiftc -o build/drag tests/drag.swift
 defaults write app.draggy.mac welcomed -bool true
 open /Applications/Draggy.app; sleep 3
 pgrep -x Draggy || { echo "Draggy isn't running"; exit 1; }
-osascript <<OSA
+side=$(osascript <<OSA
 tell application "Finder"
   activate
   open (POSIX file "$T" as alias)
@@ -17,16 +18,23 @@ tell application "Finder"
   delay 1
   set position of item "photo.jpg" of front Finder window to {150, 120}
   delay 1
-  get position of item "photo.jpg" of front Finder window
+  get sidebar width of front Finder window
 end tell
 OSA
+)
 screencapture -x "$S/finder-before.png"
 ids=$(/Applications/Draggy.app/Contents/MacOS/Draggy --list "$T/photo.jpg" | head -1); echo "wheel: $ids"
-read -r dx dy <<< "$(python3 -c '
-import sys, math
-ids = sys.argv[1].split(); a = 2 * math.pi * ids.index("png") / len(ids)
-print(round(114 * math.sin(a)), round(-114 * math.cos(a)))' "$ids")"
-build/drag "${DRAG_X:-534}" "${DRAG_Y:-253}" "$dx" "$dy" "$S/finder-wheel.png"
+spot() { # offset of sector $1 of $2
+  python3 -c 'import sys, math; i, n = map(int, sys.argv[1:]); a = 2 * math.pi * i / n; print(round(114 * math.sin(a)), round(-114 * math.cos(a)))' "$1" "$2"
+}
+sector() { local i=0 x; for x in $2; do [ "$x" = "$1" ] && { echo $i; return; }; i=$((i+1)); done; }
+x=$((60 + side + 150)); y=253
+build/drag $x $y "$S/finder-wheel.png" $(spot "$(sector png "$ids")" "$(wc -w <<< "$ids")")
 sleep 2; screencapture -x "$S/finder-after.png"
-ls -la "$T"
-file "$T/photo.png" | grep "PNG image" && [ -f "$T/photo.jpg" ] && echo "PASS: dropped on PNG, original kept"
+# The Tools sub-wheel has 7 sectors; Rotate is the fourth.
+build/drag $x $y "$S/finder-tools.png" $(spot 0 7) $(spot 3 7)
+sleep 2; ls -la "$T"; ok=0
+[ -f "$T/photo.jpg" ] || { echo "FAIL: original is gone"; ok=1; }
+file "$T/photo.png" | grep "PNG image" || { echo "FAIL: no PNG"; ok=1; }
+file "$T/photo (rotated).jpg" | grep "JPEG image" || { echo "FAIL: not rotated"; ok=1; }
+[ $ok = 0 ] && echo "PASS: both drops worked, original kept"; exit $ok

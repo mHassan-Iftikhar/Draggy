@@ -1,9 +1,11 @@
-// Plays the real gesture with synthetic input: press on (x,y), drag a little, press Shift, move by (dx,dy), drop.
-// drag x y dx dy [screenshot.png]
+// Plays the real gesture with synthetic input: press on (x,y), drag a little, press Shift, visit each (dx,dy), drop.
+// drag x y screenshot.png dx dy [dx dy…]
 import CoreGraphics
 import Foundation
 
-let a = CommandLine.arguments.dropFirst().prefix(4).map { Double($0)! }
+// The moves are offsets from the wheel's centre; it pauses at each one, so "Tools ›" has time to open.
+let args = CommandLine.arguments
+let a = (args[1...2] + args[4...]).map { Double($0)! }
 let src = CGEventSource(stateID: .hidSystemState)
 var shift = false
 
@@ -22,17 +24,20 @@ func slide(_ p: CGPoint, _ q: CGPoint) {
     for i in 1...20 { let k = Double(i) / 20; mouse(.leftMouseDragged, CGPoint(x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k)) }
 }
 
-let p = CGPoint(x: a[0], y: a[1]), q = CGPoint(x: a[0] + 220, y: a[1] + 130), r = CGPoint(x: q.x + a[2], y: q.y + a[3])
+let p = CGPoint(x: a[0], y: a[1]), q = CGPoint(x: a[0] + 120, y: a[1] + 130)
 mouse(.mouseMoved, p); usleep(300000)
 mouse(.leftMouseDown, p); usleep(300000)
-slide(p, q); usleep(500000)
-key(true); usleep(500000)
-slide(q, r); usleep(700000)
-mouse(.leftMouseDragged, CGPoint(x: r.x + 1, y: r.y)); usleep(400000)
-if CommandLine.arguments.count > 5 {
-    let s = Process()
-    s.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); s.arguments = ["-x", CommandLine.arguments[5]]
-    try? s.run(); s.waitUntilExit()
+slide(p, q); usleep(400000)
+key(true); usleep(400000)
+var at = q
+for i in stride(from: 2, to: a.count, by: 2) {
+    let next = CGPoint(x: q.x + a[i], y: q.y + a[i + 1])
+    slide(at, next); usleep(700000)
+    at = CGPoint(x: next.x + 1, y: next.y)
+    mouse(.leftMouseDragged, at); usleep(300000)
 }
-mouse(.leftMouseUp, CGPoint(x: r.x + 1, y: r.y)); usleep(100000)
+let s = Process()
+s.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); s.arguments = ["-x", args[3]]
+try? s.run(); s.waitUntilExit()
+mouse(.leftMouseUp, at); usleep(100000)
 key(false)
