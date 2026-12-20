@@ -1,0 +1,44 @@
+name: macOS app
+on:
+  push:
+    paths: ['mac/**', '.github/workflows/macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash mac/build.sh
+      - name: Convert with the built-in engines only
+        run: |
+          brew install -q ffmpeg
+          DRAGGY_NO_FFMPEG=1 bash mac/tests/convert.sh "$PWD/mac/build/Draggy.app/Contents/MacOS/Draggy" /tmp/native
+      - name: Convert with ffmpeg and LibreOffice
+        if: always()
+        run: |
+          brew install -q --cask libreoffice
+          bash mac/tests/convert.sh "$PWD/mac/build/Draggy.app/Contents/MacOS/Draggy" /tmp/full
+      - name: Draw the wheel
+        if: always()
+        run: |
+          mkdir -p shots; D=mac/build/Draggy.app/Contents/MacOS/Draggy; I=/tmp/full/in
+          $D --wheel shots/wheel-light.png - png $I/photo.jpg
+          DRAGGY_DARK=1 $D --wheel shots/wheel-dark.png menu:tools tool:resize $I/photo.jpg
+          DRAGGY_DARK=1 $D --wheel shots/wheel-video.png - mp4 $I/web.webm $I/clip.mp4
+          cp $I/photo.jpg /tmp/full/out/photo\ * /tmp/native/in/notes.pdf /tmp/native/out/logo.png /tmp/native/out/alpha.webp shots/ || true
+      - name: Drag a file from Finder onto the wheel
+        if: always()
+        run: bash mac/tests/finder.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Draggy-macos
+          path: |
+            mac/build/*.dmg
+            shots

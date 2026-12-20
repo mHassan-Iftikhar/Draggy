@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>app.draggy.mac</string>
+	<key>CFBundleName</key><string>Draggy</string>
+	<key>CFBundleExecutable</key><string>Draggy</string>
+	<key>CFBundleIconFile</key><string>Draggy</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleShortVersionString</key><string>1.0.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+	<key>LSUIElement</key><true/>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSDesktopFolderUsageDescription</key><string>Draggy saves converted files next to the originals you drag.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>Draggy saves converted files next to the originals you drag.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>Draggy saves converted files next to the originals you drag.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>Draggy saves converted files next to the originals you drag.</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>Draggy saves converted files next to the originals you drag.</string>
+</dict>
+</plist>
