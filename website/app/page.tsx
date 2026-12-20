@@ -321,7 +321,7 @@ export default function Home() {
     <footer className="footer">
       <a className="foot-brand" href="#top"><span className="logo logo-sm"><img src="/assets/logo.webp" alt="" width="52" height="52" /></span>Draggy</a>
       <nav className="foot-links" aria-label="Footer">
-        <a href="#how">How it works</a><a href="#features">Features</a><a href="#formats">Formats</a><a href="#requirements">Requirements</a><a href="#faq">FAQ</a>
+        <a href="#how">How it works</a><a href="#features">Features</a><a href="#formats">Formats</a><a href="#requirements">Requirements</a><a href="#faq">FAQ</a><button type="button" data-cookie-settings>Cookie settings</button>
       </nav>
       <p className="foot-legal">
         <span>© 2026 Draggy · Made by Hassan Iftikhar</span>

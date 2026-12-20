@@ -379,7 +379,16 @@ body.menu-open .header { z-index: 22; }
 .logo-sm { width: 30px; height: 30px; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .foot-links a { color: var(--muted); font-size: 14px; transition: color .2s; }
-.foot-links a:hover { color: #fff; }
+.foot-links a:hover, .foot-links button:hover { color: #fff; }
+.foot-links button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; transition: color .2s; }
+
+/* cookie choice */
+.cookies { position: fixed; z-index: 40; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: min(380px, calc(100vw - 32px)); padding: 18px; border: 1px solid var(--line-2); border-radius: 20px; background: #111113; box-shadow: 0 16px 50px rgba(0,0,0,.6); }
+body.menu-open .cookies { visibility: hidden; }
+.cookies p { margin: 0 0 14px; color: #d0d0d0; font-size: 14px; line-height: 1.5; }
+.cookies div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cookies button { min-height: 44px; border: 0; border-radius: 999px; background: #fff; color: #111; font: 600 14px/1 var(--font-sans); cursor: pointer; transition: background .2s; }
+.cookies button:hover { background: #ddd; }
 .foot-legal { margin: 0; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 10px; }
 .foot-legal a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--pill-dark); color: #fff; font-size: 15px; transition: background .2s; }
 .foot-legal a:hover { background: #3a3a3d; }
