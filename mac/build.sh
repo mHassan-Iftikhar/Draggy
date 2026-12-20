@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds build/Draggy.app (Apple silicon + Intel) and build/Draggy-<version>-macos.dmg.
-# Needs Xcode's command line tools and cmake.
+# Needs Xcode's command line tools.
 set -euo pipefail
 cd "$(dirname "$0")"
 WEBP=1.5.0
@@ -8,25 +8,27 @@ VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.pli
 APP=build/Draggy.app
 mkdir -p build
 
-if [ ! -f build/webp/lib/libwebp.a ]; then
-  rm -rf build/libwebp
+# Google's WebP encoder, compiled straight into the app for both chips.
+if [ ! -f build/libwebp.a ]; then
+  rm -rf build/libwebp build/obj && mkdir build/obj
   git -c advice.detachedHead=false clone -q --depth 1 -b "v$WEBP" https://github.com/webmproject/libwebp build/libwebp
-  cmake -S build/libwebp -B build/libwebp/out -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
-    -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX="$PWD/build/webp" \
-    -DWEBP_BUILD_{ANIM_UTILS,CWEBP,DWEBP,GIF2WEBP,IMG2WEBP,VWEBP,WEBPINFO,WEBPMUX,EXTRAS}=OFF >/dev/null
-  cmake --build build/libwebp/out -j 4 --target install >/dev/null
+  (cd build/obj && ls ../libwebp/{src/{dec,dsp,enc,utils},sharpyuv}/*.c |
+    xargs -P 4 -n 12 clang -c -O2 -w -arch arm64 -arch x86_64 -mmacosx-version-min=13.0 -I../libwebp)
+  libtool -static -no_warning_for_no_symbols -o build/libwebp.a build/obj/*.o
 fi
 
+swift icon.swift build/Draggy.iconset & icon=$!
+pids=("$icon")
 for arch in arm64 x86_64; do
-  swiftc -O -swift-version 5 -suppress-warnings -target "$arch-apple-macos13.0" -import-objc-header Sources/Bridge.h -Ibuild/webp/include \
-    Sources/*.swift build/webp/lib/libwebp.a build/webp/lib/libsharpyuv.a -o "build/Draggy-$arch"
+  swiftc -O -swift-version 5 -suppress-warnings -target "$arch-apple-macos13.0" -import-objc-header Sources/Bridge.h -Ibuild/libwebp/src \
+    Sources/*.swift build/libwebp.a -o "build/Draggy-$arch" & pids+=($!)
 done
+for p in "${pids[@]}"; do wait "$p"; done
 
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 lipo -create build/Draggy-arm64 build/Draggy-x86_64 -output "$APP/Contents/MacOS/Draggy"
 cp Info.plist "$APP/Contents/"
 cp build/libwebp/COPYING "$APP/Contents/Resources/libwebp-license.txt"
-swift icon.swift build/Draggy.iconset
 iconutil -c icns build/Draggy.iconset -o "$APP/Contents/Resources/Draggy.icns"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"

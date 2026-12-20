@@ -1,8 +1,10 @@
 #!/bin/bash
 # Converts sample files to everything the wheel offers and checks that each result really is that format.
+# Each sample runs in its own background process.
 # Usage: tests/convert.sh <Draggy binary> <work folder>
 set -u
-D=$1; W=$2; FF=$(command -v ffmpeg); PROBE=$(command -v ffprobe); bad=0; n=0
+command -v ffmpeg >/dev/null && [ -x "$1" ] || { echo "needs ffmpeg and the Draggy binary"; exit 1; }
+D=$1; W=$2; FF=$(command -v ffmpeg); PROBE=$(command -v ffprobe); bad=0
 rm -rf "$W"; mkdir -p "$W/in" "$W/out"; cd "$W/in" || exit 1
 
 # A real photo if the system has one, otherwise a test pattern.
@@ -34,7 +36,8 @@ right() { # file, extension
   esac
 }
 
-for f in photo.jpg alpha.png logo.svg clip.mp4 silent.mov web.webm song.wav song2.mp3 notes.txt page.html notes.docx notes.pdf sheet.csv; do
+check() { # one sample file, every format and tool on its wheel
+  local f=$1 ids id spec out first bad=0 n=0
   ids=$("$D" --list "$f" | sed -n 2p); echo "== $f: $ids"
   for id in $ids; do
     spec=$id
@@ -47,7 +50,14 @@ for f in photo.jpg alpha.png logo.svg clip.mp4 silent.mov web.webm song.wav song
     elif [[ $out == *"clear subject"* || $out == *"small as it gets"* ]]; then echo "  ok   $id said: $out"
     else echo "  FAIL $id: $out"; bad=$((bad+1)); fi
   done
-done
+  echo "$n $bad" > "$W/$f.count"
+}
+samples="photo.jpg alpha.png logo.svg clip.mp4 silent.mov web.webm song.wav song2.mp3 notes.txt page.html notes.docx notes.pdf sheet.csv"
+for f in $samples; do check "$f" > "$W/$f.log" 2>&1 & done
+wait
+for f in $samples; do cat "$W/$f.log"; done
+read -r n bad <<< "$(cat "$W"/*.count | awk '{n+=$1; b+=$2} END {print n, b}')"
+[ "$n" -gt 60 ] || { echo "only $n conversions ran"; bad=$((bad+1)); }
 
 ls -A "$W/out" | grep '^\.draggy' && { echo "temp files left behind"; bad=$((bad+1)); }
 cp photo.jpg "$W/same.jpg"; a=$("$D" --convert "$W/same.jpg" png); b=$("$D" --convert "$W/same.jpg" png)

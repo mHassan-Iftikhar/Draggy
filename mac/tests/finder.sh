@@ -1,11 +1,11 @@
 #!/bin/bash
 # End to end: opens the real app, drags a JPG out of a Finder window, presses Shift, and drops it on PNG.
 set -u
-cd "$(dirname "$0")/.."; mkdir -p ../shots; S=$(cd ../shots && pwd)
-T=$HOME/draggy-test; rm -rf "$T"; mkdir "$T"; cp "${1:-/tmp/full/in/photo.jpg}" "$T/photo.jpg"
+cd "$(dirname "$0")/.."; mkdir -p ../shots build; S=$(cd ../shots && pwd)
+T=$HOME/draggy-test; rm -rf "$T"; mkdir "$T"; sips -Z 800 -s format jpeg "/System/Library/Desktop Pictures/iMac Blue.heic" --out "$T/photo.jpg" >/dev/null
 swiftc -o build/drag tests/drag.swift
 defaults write app.draggy.mac welcomed -bool true
-open build/Draggy.app; sleep 3
+open /Applications/Draggy.app; sleep 3
 pgrep -x Draggy || { echo "Draggy isn't running"; exit 1; }
 osascript <<OSA
 tell application "Finder"
@@ -21,7 +21,7 @@ tell application "Finder"
 end tell
 OSA
 screencapture -x "$S/finder-before.png"
-ids=$(build/Draggy.app/Contents/MacOS/Draggy --list "$T/photo.jpg" | head -1); echo "wheel: $ids"
+ids=$(/Applications/Draggy.app/Contents/MacOS/Draggy --list "$T/photo.jpg" | head -1); echo "wheel: $ids"
 read -r dx dy <<< "$(python3 -c '
 import sys, math
 ids = sys.argv[1].split(); a = 2 * math.pi * ids.index("png") / len(ids)

@@ -5,40 +5,66 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: 1
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Build
-        run: bash mac/build.sh
-      - name: Convert with the built-in engines only
+      - uses: actions/checkout@v5
+      - run: bash mac/build.sh
+      - uses: actions/upload-artifact@v5
+        with: { name: Draggy-macos, path: mac/build/*.dmg }
+
+  # The same DMG people download is what gets tested.
+  convert:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engines: [built-in, everything]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: Draggy-macos }
+      - name: Install Draggy${{ matrix.engines == 'everything' && ', ffmpeg and LibreOffice' || ' and ffmpeg (only to make samples)' }}
         run: |
-          brew install -q ffmpeg
-          DRAGGY_NO_FFMPEG=1 bash mac/tests/convert.sh "$PWD/mac/build/Draggy.app/Contents/MacOS/Draggy" /tmp/native
-      - name: Convert with ffmpeg and LibreOffice
-        if: always()
+          hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg Draggy-*.dmg && cp -R /tmp/dmg/Draggy.app /Applications/
+          brew install -q ffmpeg & a=$!
+          if [ ${{ matrix.engines }} = everything ]; then brew install -q --cask libreoffice; fi
+          wait $a
+      - name: Convert samples to everything on the wheel
         run: |
-          brew install -q --cask libreoffice
-          bash mac/tests/convert.sh "$PWD/mac/build/Draggy.app/Contents/MacOS/Draggy" /tmp/full
+          if [ ${{ matrix.engines }} = built-in ]; then export DRAGGY_NO_FFMPEG=1; fi
+          bash mac/tests/convert.sh /Applications/Draggy.app/Contents/MacOS/Draggy /tmp/t
       - name: Draw the wheel
         if: always()
         run: |
-          mkdir -p shots; D=mac/build/Draggy.app/Contents/MacOS/Draggy; I=/tmp/full/in
-          $D --wheel shots/wheel-light.png - png $I/photo.jpg
-          DRAGGY_DARK=1 $D --wheel shots/wheel-dark.png menu:tools tool:resize $I/photo.jpg
-          DRAGGY_DARK=1 $D --wheel shots/wheel-video.png - mp4 $I/web.webm $I/clip.mp4
-          cp $I/photo.jpg /tmp/full/out/photo\ * /tmp/native/in/notes.pdf /tmp/native/out/logo.png /tmp/native/out/alpha.webp shots/ || true
+          D=/Applications/Draggy.app/Contents/MacOS/Draggy; mkdir shots; cd shots
+          $D --wheel wheel-light.png - png /tmp/t/in/photo.jpg
+          DRAGGY_DARK=1 $D --wheel wheel-tools.png menu:tools tool:resize /tmp/t/in/photo.jpg
+          DRAGGY_DARK=1 $D --wheel wheel-video.png - mp4 /tmp/t/in/web.webm /tmp/t/in/clip.mp4
+          cp /tmp/t/in/photo.jpg /tmp/t/in/notes.pdf /tmp/t/out/photo\ * /tmp/t/out/logo.png /tmp/t/out/alpha.webp . || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: 'shots-${{ matrix.engines }}', path: shots }
+
+  finder:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: Draggy-macos }
       - name: Drag a file from Finder onto the wheel
+        run: |
+          hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg Draggy-*.dmg && cp -R /tmp/dmg/Draggy.app /Applications/
+          bash mac/tests/finder.sh
+      - uses: actions/upload-artifact@v5
         if: always()
-        run: bash mac/tests/finder.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Draggy-macos
-          path: |
-            mac/build/*.dmg
-            shots
+        with: { name: shots-finder, path: shots }
